@@ -32,7 +32,7 @@ export const EMPRESA = {
  * Ficha de Google Business Profile. Mientras sea null, los botones «Ver opiniones en Google» y
  * «Escribir mi opinión» no se muestran. Pega aquí la URL de la ficha y aparecerán solos.
  */
-export const PERFIL_GOOGLE: string | null = null;
+export const PERFIL_GOOGLE: string | null = 'https://maps.google.com/?cid=8962267353059808125';
 
 /**
  * Nota en Google que encabeza las descripciones de todas las páginas («⭐ 5,0 en Google»).

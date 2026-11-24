@@ -5,11 +5,11 @@
     <h1>Lo que dicen <em>nuestros clientes</em></h1>
     <p class="opp-resumen">
       <app-estrellas [valor]="5" />
-      <strong>{{ resumen.media }} de 5</strong> · {{ resumen.total }} opiniones de clientes
+      <strong>{{ resumen.media }}</strong> · {{ resumen.texto }}
     </p>
     <p class="opp-intro">
-      Estas son las opiniones de personas y empresas que nos han confiado su mudanza en Madrid. Las
-      publicamos completas, tal y como nos las enviaron, con el nombre y la inicial del apellido.
+      Estas son las reseñas que nuestros clientes han dejado en nuestra ficha de Google. Las copiamos
+      completas, tal y como las escribieron, con el nombre y la inicial del apellido.
     </p>
     <p class="opp-revision">Revisado por el equipo de Mudanzas360 · Actualizado: {{ revision }}</p>
   </div>
@@ -18,15 +18,17 @@
 <section class="opp-cuerpo" aria-labelledby="titulo-lista">
   <div class="page-container">
     <h2 id="titulo-lista" class="opp-oculto">Todas las opiniones</h2>
-    <div class="opp-filtros" role="group" aria-label="Filtrar por servicio">
-      @for (c of categorias; track c.id) {
-        <button type="button" [attr.aria-pressed]="filtro() === c.id" (click)="filtro.set(c.id)">
-          {{ c.nombre }} <span>{{ cuantas(c.id) }}</span>
-        </button>
-      }
-    </div>
+    @if (categorias.length > 2) {
+      <div class="opp-filtros" role="group" aria-label="Filtrar por servicio">
+        @for (c of categorias; track c.id) {
+          <button type="button" [attr.aria-pressed]="filtro() === c.id" (click)="filtro.set(c.id)">
+            {{ c.nombre }} <span>{{ cuantas(c.id) }}</span>
+          </button>
+        }
+      </div>
+    }
 
-    <ul class="opp-lista" aria-live="polite">
+    <ul class="opp-lista" [class.opp-una]="visibles().length === 1" aria-live="polite">
       @for (o of visibles(); track o.nombre) {
         <li class="opp-tarjeta">
           <app-estrellas [valor]="o.estrellas" />
@@ -43,7 +45,8 @@
 
     <div class="opp-pie">
       <p>
-        ¿Ya te hemos hecho la mudanza? Cuéntanos qué tal por WhatsApp o al pedir tu próximo presupuesto.
+        ¿Ya te hemos hecho la mudanza? Nos ayuda mucho que lo cuentes en Google; también puedes
+        escribirnos por WhatsApp.
       </p>
       @if (perfilGoogle) {
         <div class="opp-acciones">

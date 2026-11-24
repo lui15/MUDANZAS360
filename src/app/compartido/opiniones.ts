@@ -59,11 +59,11 @@ export class Estrellas {
           </div>
           <p class="op-resumen">
             <app-estrellas [valor]="5" />
-            <strong>{{ resumen.media }} de 5</strong> · {{ resumen.total }} opiniones de clientes
+            <strong>{{ resumen.media }}</strong> · {{ resumen.texto }}
           </p>
         </div>
 
-        @if (carrusel()) {
+        @if (enCarrusel()) {
           <!-- Marquesina: las opiniones pasan solas en bucle. La segunda copia solo sirve para
                que el bucle no tenga corte y queda oculta a lectores de pantalla. -->
           <div class="op-marquesina">
@@ -91,7 +91,7 @@ export class Estrellas {
             </ul>
           </div>
         } @else {
-          <ul class="op-lista" [attr.aria-label]="'Opiniones: ' + opiniones().length">
+          <ul class="op-lista" [class.op-una]="opiniones().length === 1" [attr.aria-label]="'Opiniones: ' + opiniones().length">
             @for (o of opiniones(); track o.nombre) {
               <li class="op-tarjeta">
                 <app-estrellas [valor]="o.estrellas" />
@@ -129,6 +129,8 @@ export class Opiniones {
   readonly resaltado = input('nuestros clientes');
   /** Carrusel con desplazamiento táctil (portada) o rejilla. */
   readonly carrusel = input(false);
+  /** Con pocas opiniones la marquesina repetiría la misma tarjeta a la vista: se usa la rejilla. */
+  readonly enCarrusel = computed(() => this.carrusel() && this.opiniones().length >= 4);
   readonly verTodas = input(true);
   readonly compacta = input(false);
   readonly idTitulo = input('titulo-opiniones');

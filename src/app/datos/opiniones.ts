@@ -23,79 +23,12 @@ export interface Opinion {
 export const OPINIONES: readonly Opinion[] = [
   {
     estrellas: 5,
-    nombre: 'Diego Castillo',
-    texto: 'Mudanza perfecta de un piso 4º sin ascensor. Trataron todos los muebles y cajas con un cuidado extremo.',
-    servicio: 'Mudanza de piso',
-    categoria: 'pisos',
-    paginas: ['/mudanzas-pisos-madrid/'],
-  },
-  {
-    estrellas: 5,
-    nombre: 'Ana Belén Rosa',
-    texto: 'Súper organizados. Embalaron todo el menaje y los objetos frágiles sin que se rompiera absolutamente nada.',
-    servicio: 'Embalaje',
-    categoria: 'embalaje',
-    paginas: ['/embalaje-mudanzas-madrid/'],
-  },
-  {
-    estrellas: 5,
-    nombre: 'Marcos Gil',
-    texto: 'La mejor experiencia de mudanza que he tenido. Rápidos, amables y muy eficaces en todo momento.',
-    servicio: 'Mudanza en Madrid',
-    paginas: ['/mudanzas-madrid/'],
-  },
-  {
-    estrellas: 5,
-    nombre: 'Cristina Ortiz',
-    texto: 'Desmontaron los muebles en la casa antigua y los dejaron montados en la nueva el mismo día. Un alivio total.',
-    servicio: 'Montaje y desmontaje',
-    categoria: 'montaje',
-    paginas: ['/montaje-desmontaje-muebles-mudanza/'],
-  },
-  {
-    estrellas: 5,
-    nombre: 'Pablo Montero',
-    texto: 'Puntualidad británica. Llegaron a la hora acordada con el camión listo y en un par de horas ya tenían todo cargado.',
-    servicio: 'Mudanza en Madrid',
-    paginas: ['/mudanzas-madrid/', '/'],
-  },
-  {
-    estrellas: 5,
-    nombre: 'Sara Giménez',
-    texto: 'Excelente relación calidad-precio. El equipo fue superatento y facilitó muchísimo un día que suele ser de mucho estrés.',
-    servicio: 'Mudanza en Madrid',
-    paginas: ['/precios/', '/mudanzas-baratas-madrid/'],
-  },
-  {
-    estrellas: 4,
-    nombre: 'Víctor M.',
-    texto: 'Muy buen servicio. Protegieron muy bien la televisión y los electrodomésticos. Todo llegó en perfecto estado.',
-    servicio: 'Embalaje',
-    categoria: 'embalaje',
-    paginas: ['/embalaje-mudanzas-madrid/'],
-  },
-  {
-    estrellas: 5,
-    nombre: 'Rocío Hidalgo',
-    texto: 'Nos hicieron una mudanza de oficina de un día para otro sin interrumpir nuestro trabajo. De 10.',
-    servicio: 'Mudanza de oficina',
-    categoria: 'oficinas',
-    paginas: ['/mudanzas-oficinas-madrid/', '/mudanzas-urgentes-madrid/'],
-  },
-  {
-    estrellas: 5,
-    nombre: 'Alejandro Cano',
-    texto: 'Chicos muy educados, rápidos y fuertes. Cargaron con todo sin una sola queja. Volveré a contar con ellos.',
-    servicio: 'Portes',
-    categoria: 'portes',
-    paginas: ['/portes-madrid/', '/'],
-  },
-  {
-    estrellas: 5,
-    nombre: 'Valeria Núñez',
-    texto: 'Servicio completo 360 como bien dice su nombre. Nos quitaron un peso de encima organizando todo el traslado.',
-    servicio: 'Mudanza completa',
-    paginas: ['/'],
+    nombre: 'Estefany Cairazco',
+    texto:
+      'Excelente servicio! Quedé muy satisfecha con el trabajo realizado. Fueron muy profesionales, puntuales, cuidadosos y atentos en todo momento. La mudanza se realizó de manera rápida, organizada y sin ningún inconveniente. Cuidaron todas mis pertenencias como si fueran suyas. Sin duda, recomiendo esta empresa al 100 %. ¡Muchas gracias por hacer que todo fuera mucho más fácil!',
+    servicio: 'Mudanza',
+    paginas: ['/', '/opiniones/', '/mudanzas-madrid/'],
+    fecha: 'noviembre de 2026',
   },
 ];
 
@@ -109,7 +42,7 @@ export const CATEGORIAS_OPINION: readonly { id: CategoriaOpinion | 'todas'; nomb
 ];
 
 export const NOTA_OPINIONES =
-  'Opiniones enviadas por clientes que contrataron el servicio. Las publicamos completas, sin editar.';
+  'Reseñas que nuestros clientes han dejado en nuestra ficha de Google. Las copiamos completas, sin editar.';
 
 /** «Ana Belén Rosa» → «Ana Belén R.»; «Víctor M.» se queda igual. */
 export function nombreVisible(nombre: string): string {
@@ -119,15 +52,25 @@ export function nombreVisible(nombre: string): string {
   return `${partes.join(' ')} ${apellido.charAt(0).toUpperCase()}.`;
 }
 
-/** Media y número de opiniones, calculados siempre a partir de la lista. */
-export function resumenOpiniones(lista: readonly Opinion[] = OPINIONES): { media: string; total: number } {
+/** Media y número de opiniones, calculados siempre a partir de la lista. `texto`: «1 opinión», «3 opiniones». */
+export function resumenOpiniones(lista: readonly Opinion[] = OPINIONES): { media: string; total: number; texto: string } {
   const total = lista.length;
   const media = total ? lista.reduce((s, o) => s + o.estrellas, 0) / total : 0;
-  return { media: media.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), total };
+  return {
+    media: media.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    total,
+    texto: `${total} ${total === 1 ? 'opinión' : 'opiniones'}`,
+  };
 }
 
-/** Opiniones de una página ('/ruta/'). Si no tiene propias, las generales de la portada. */
+/**
+ * Opiniones de una página ('/ruta/'). Si no tiene propias, hasta `generales` de la portada (las
+ * últimas añadidas primero). Si la portada no tiene ninguna, cualquiera de la lista.
+ */
 export function opinionesDe(ruta: string, generales = 2): Opinion[] {
   const propias = OPINIONES.filter((o) => o.paginas.includes(ruta));
-  return propias.length ? propias : OPINIONES.filter((o) => o.paginas.includes('/')).slice(-generales).reverse();
+  if (propias.length) return propias;
+  const portada = OPINIONES.filter((o) => o.paginas.includes('/'));
+  const base = portada.length ? portada : [...OPINIONES];
+  return base.slice(-generales).reverse();
 }

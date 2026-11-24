@@ -55,6 +55,11 @@
   list-style: none;
 }
 
+/* Una sola opinión: tarjeta ancha y legible en vez de una columna estrecha. */
+.op-lista.op-una {
+  grid-template-columns: minmax(0, 760px);
+}
+
 /* Marquesina: las tarjetas pasan solas en bucle, como un anuncio. Solo CSS, sin JavaScript. */
 .op-marquesina {
   overflow: hidden;

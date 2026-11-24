@@ -129,6 +129,11 @@ h1 em {
   list-style: none;
 }
 
+/* Una sola opinión: tarjeta ancha y legible en vez de una columna estrecha. */
+.opp-lista.opp-una {
+  grid-template-columns: minmax(0, 760px);
+}
+
 .opp-tarjeta {
   display: grid;
   align-content: start;
