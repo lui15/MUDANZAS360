@@ -98,6 +98,22 @@
   animation: stepIn 0.4s var(--ease) both;
 }
 
+.faq-list details p.faq-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: -10px;
+}
+
+.faq-enlaces a {
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.faq-enlaces a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 760px) {
   .faq-layout h2 {
       font-size: 37px;

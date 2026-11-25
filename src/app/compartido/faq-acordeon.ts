@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
 import { Servicio } from '../datos/catalogo-servicios';
 import { PresupuestoService } from '../presupuesto/presupuesto.service';
 import { RevealDirective } from './animaciones';
@@ -7,13 +9,15 @@ import { RevealDirective } from './animaciones';
 export interface Faq {
   pregunta: string;
   respuesta: string;
+  /** Enlaces internos bajo la respuesta (no se publican en el FAQPage). */
+  enlaces?: { texto: string; ruta: string }[];
 }
 
 /** Sección de preguntas frecuentes. Su texto es el mismo que se publica en el FAQPage. */
 @Component({
   selector: 'app-faq-acordeon',
   standalone: true,
-  imports: [RevealDirective],
+  imports: [RevealDirective, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section faq-section" id="preguntas">
@@ -31,6 +35,13 @@ export interface Faq {
             <details>
               <summary>{{ faq.pregunta }}<span>＋</span></summary>
               <p>{{ faq.respuesta }}</p>
+              @if (faq.enlaces; as enlaces) {
+                <p class="faq-enlaces">
+                  @for (e of enlaces; track e.ruta) {
+                    <a [routerLink]="e.ruta">{{ e.texto }} →</a>
+                  }
+                </p>
+              }
             </details>
           }
         </div>

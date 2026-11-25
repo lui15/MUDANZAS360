@@ -10,6 +10,15 @@ ErrorDocument 404 /404/index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # www.mudanzas360.es -> https://mudanzas360.es con la misma ruta y los mismos parámetros (301).
+  # Va directo a https para no encadenar dos redirecciones.
+  RewriteCond %{HTTP_HOST} ^www\.mudanzas360\.es$ [NC]
+  RewriteRule ^ https://mudanzas360.es%{REQUEST_URI} [R=301,L]
+
+  # http -> https ya lo hace la CDN de Hostinger (comprobado el 25-11-2026). No se repite aquí:
+  # detrás de la CDN el servidor puede ver todas las visitas como http y entraría en bucle.
+
   # La 404 no se indexa (además lleva noindex en la propia página).
   RewriteRule ^404/?$ - [L]
 </IfModule>

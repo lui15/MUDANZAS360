@@ -1,5 +1,8 @@
 import { COMO_PEDIR_TEXTO, PaginaSeo } from './pagina-seo';
 import { RUTAS_NACIONALES } from './rutas';
+import { TARIFAS, textoRango } from '../datos/precios';
+
+const T = TARIFAS;
 
 export const PAGINAS_SERVICIOS: PaginaSeo[] = [
   /* ---------------------------- MUDANZAS EN MADRID ---------------------------- */
@@ -209,7 +212,7 @@ export const PAGINAS_SERVICIOS: PaginaSeo[] = [
     path: 'mudanzas-oficinas-madrid',
     tipo: 'servicio',
     padre: 'servicios',
-    title: 'Mudanzas de oficinas en Madrid | Mudanzas360',
+    title: 'Mudanzas de oficinas en Madrid desde 80 € por puesto',
     description:
       'Traslado de oficinas, locales y negocios en Madrid con planificación por fases para interrumpir lo mínimo tu actividad. Pide tu presupuesto sin compromiso.',
     etiqueta: 'Mudanzas de oficinas en Madrid',
@@ -292,9 +295,25 @@ export const PAGINAS_SERVICIOS: PaginaSeo[] = [
           'Número aproximado de puestos, mobiliario y archivos, direcciones, accesos de los dos edificios y fechas posibles. Un listado o unas fotos ayudan mucho a preparar una propuesta ajustada.',
       },
       {
-        pregunta: '¿Os encargáis de desconectar los ordenadores?',
+        pregunta: '¿Cómo se calcula el precio de una mudanza de oficina?',
+        respuesta: `Partimos del número de puestos de trabajo: entre ${T.oficinaPuesto.min} y ${T.oficinaPuesto.max} € por puesto, IVA incluido. Una oficina pequeña parte de ${T.oficinaPequena.min} €. La cifra final depende del mobiliario, los archivos, los accesos de los dos edificios y el horario. Con esos datos te damos un precio cerrado por escrito.`,
+      },
+      {
+        pregunta: '¿Embaláis los ordenadores y las pantallas?',
         respuesta:
-          'Podemos proteger y trasladar los equipos. La desconexión de servidores y redes, y la copia de seguridad previa, conviene que las gestione tu responsable de sistemas o tu proveedor informático.',
+          'Sí, protegemos los equipos y los trasladamos hasta su puesto en la nueva oficina. Si quieres que nos ocupemos también del embalaje del resto, indícalo en la solicitud. La desconexión de servidores y redes, y la copia de seguridad previa, conviene que las gestione tu responsable de sistemas o tu proveedor informático.',
+        enlaces: [{ texto: 'Embalaje para mudanzas', ruta: '/embalaje-mudanzas-madrid/' }],
+      },
+      {
+        pregunta: '¿Desmontáis y montáis las mesas de trabajo?',
+        respuesta: `Sí. Podemos desmontar las mesas y el resto del mobiliario en la oficina que dejas y montarlo en la nueva, desde ${T.montajeMueble.min} € por mueble. Indícanos cuántas piezas hay para incluirlo en la propuesta.`,
+        enlaces: [{ texto: 'Desmontaje y montaje de muebles', ruta: '/montaje-desmontaje-muebles-mudanza/' }],
+      },
+      {
+        pregunta: '¿Podéis guardar el mobiliario si la nueva oficina no está lista?',
+        respuesta:
+          'Sí, podemos valorar un guardamuebles temporal: recogemos el mobiliario y lo llevamos a la nueva oficina cuando esté disponible. Cuéntanos las fechas al pedir presupuesto.',
+        enlaces: [{ texto: 'Guardamuebles en Madrid', ruta: '/guardamuebles-madrid/' }],
       },
       {
         pregunta: '¿Trasladáis oficinas fuera de Madrid?',
@@ -426,7 +445,7 @@ export const PAGINAS_SERVICIOS: PaginaSeo[] = [
     path: 'guardamuebles-madrid',
     tipo: 'servicio',
     padre: 'servicios',
-    title: 'Guardamuebles en Madrid | Mudanzas360',
+    title: 'Guardamuebles en Madrid desde 40 €/mes | Mudanzas360',
     description:
       'Guardamuebles en Madrid para obras, mudanzas con fechas distintas o falta de espacio. Almacenaje temporal con traslado incluido en tu propuesta.',
     etiqueta: 'Guardamuebles en Madrid',
@@ -500,8 +519,14 @@ export const PAGINAS_SERVICIOS: PaginaSeo[] = [
     faqs: [
       {
         pregunta: '¿Cuánto cuesta un guardamuebles en Madrid?',
+        respuesta: `Desde ${T.guardamueblesMes.min} €/mes, según el espacio que ocupen tus cosas; como referencia, ${T.guardamueblesM3Mes} €/m³ al mes, IVA incluido. Además está el transporte de ida y vuelta. Te lo detallamos todo en un precio cerrado por escrito con tu caso concreto.`,
+        enlaces: [{ texto: 'Ver todos los precios', ruta: '/precios/' }],
+      },
+      {
+        pregunta: '¿Cómo calculo los metros cúbicos que necesito?',
         respuesta:
-          'Depende del espacio que ocupen tus cosas, del tiempo y del transporte de ida y vuelta. Puedes ver qué influye en el precio en la página de precios y pedirnos una propuesta con tu caso concreto.',
+          'Haz una lista de los muebles y las cajas que quieres guardar y suma el volumen de cada uno. En nuestra guía tienes las medidas habituales y un método sencillo para hacerlo. Si prefieres no calcularlo, envíanos la lista o unas fotos y lo estimamos nosotros.',
+        enlaces: [{ texto: 'Cómo calcular los m³ de una mudanza', ruta: '/guias/como-calcular-m3-mudanza/' }],
       },
       {
         pregunta: '¿Por cuánto tiempo puedo guardar mis muebles?',
@@ -509,9 +534,12 @@ export const PAGINAS_SERVICIOS: PaginaSeo[] = [
           'El tiempo que necesites, desde periodos cortos entre dos viviendas hasta temporadas largas. Dinos una previsión al pedir presupuesto y lo tendremos en cuenta en las condiciones.',
       },
       {
-        pregunta: '¿Podéis recoger los muebles y llevarlos después a mi casa nueva?',
-        respuesta:
-          'Sí, es lo más habitual. Indica la dirección de recogida y, si ya la conoces, la de entrega. Si todavía no la tienes, la concretamos cuando llegue el momento.',
+        pregunta: '¿Incluye la recogida de los muebles?',
+        respuesta: `Podemos recoger tus muebles y llevarlos después a tu casa nueva; es lo más habitual. El transporte se presupuesta según lo que haya que mover y las direcciones, y te lo detallamos junto al almacenaje. Para pocas piezas suele bastar un porte (desde ${T.portes.min} €) o una furgoneta con conductor (${textoRango(T.furgonetaHora, '€/h')}). Si aún no conoces la dirección de entrega, la concretamos cuando llegue el momento.`,
+        enlaces: [
+          { texto: 'Portes en Madrid', ruta: '/portes-madrid/' },
+          { texto: 'Furgoneta con conductor', ruta: '/furgoneta-con-conductor-madrid/' },
+        ],
       },
       {
         pregunta: '¿Hay cosas que no se pueden guardar?',

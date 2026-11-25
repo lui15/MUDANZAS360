@@ -62,6 +62,8 @@ export const TARIFAS = {
   montajeMueble: { min: 40 },
   elevador: { min: 150, max: 300 },
   guardamueblesMes: { min: 40, max: 120 },
+  /** Guardamuebles por metro cúbico y mes. */
+  guardamueblesM3Mes: 18,
   plantaSinAscensor: { min: 20, max: 40 },
   /** Recargo en porcentaje sobre el precio de la mudanza (24-48 h). */
   urgentePct: { min: 15, max: 25 },
@@ -69,6 +71,8 @@ export const TARIFAS = {
   pianoCola: { min: 400, max: 900 },
   vaciado: { min: 300, max: 1200 },
   oficinaPuesto: { min: 80, max: 150 },
+  /** Mudanza de una oficina pequeña, precio de partida. */
+  oficinaPequena: { min: 520 },
 } as const;
 
 /** Filas de la tabla de servicios extra y otras tarifas. */

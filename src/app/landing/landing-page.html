@@ -345,6 +345,13 @@
               <details>
                 <summary>{{ faq.pregunta }}<span>＋</span></summary>
                 <p>{{ faq.respuesta }}</p>
+                @if (faq.enlaces; as enlaces) {
+                  <p class="faq-enlaces">
+                    @for (e of enlaces; track e.ruta) {
+                      <a [routerLink]="e.ruta">{{ e.texto }} →</a>
+                    }
+                  </p>
+                }
               </details>
             }
           </div>

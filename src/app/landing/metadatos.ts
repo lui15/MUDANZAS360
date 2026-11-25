@@ -1,8 +1,8 @@
 /**
  * Título y descripción de cada página.
  *
- * Títulos: 60 caracteres como máximo, únicos y sin precio (salvo /precios/, la calculadora y
- * la guía de precios). Si con la marca pasan de 60, van sin ella.
+ * Títulos: 60 caracteres como máximo, únicos y sin precio (salvo /precios/, la calculadora,
+ * la guía de precios, oficinas y guardamuebles). Si con la marca pasan de 60, van sin ella.
  *
  * Descripciones: «⭐ {NOTA_GOOGLE} en Google · ✓ ventaja · ✓ ventaja · ✓ ventaja. {Frase}.»,
  * de 140 a 158 caracteres. La nota sale de NOTA_GOOGLE (datos/contacto.ts). `conEstrella` elige
@@ -10,7 +10,7 @@
  * El generador del sitemap lo comprueba.
  */
 import { NOTA_GOOGLE } from '../datos/contacto';
-import { MUDANZA_DESDE } from '../datos/precios';
+import { MUDANZA_DESDE, TARIFAS } from '../datos/precios';
 
 /** Las únicas ventajas que pueden aparecer en las descripciones. */
 export const VENTAJAS = {
@@ -120,12 +120,20 @@ export const METADATOS: Record<string, { title: string; description: string }> =
     title: 'Mudanzas de pisos en Madrid con visita sin compromiso',
     description: conEstrella('Mudanzas de pisos en Madrid, del estudio al chalet.', ['visita', 'cerrado']),
   },
-  'mudanzas-oficinas-madrid': meta('Mudanzas de oficinas en Madrid', 'Traslado de oficinas en Madrid sin parar tu actividad.', ['visita', 'contacto']),
+  'mudanzas-oficinas-madrid': meta(
+    `Mudanzas de oficinas en Madrid desde ${TARIFAS.oficinaPuesto.min} € por puesto`,
+    'Traslado de oficinas en Madrid sin parar tu actividad.',
+    ['visita', 'contacto'],
+  ),
   'portes-madrid': {
     title: 'Portes en Madrid con trato cercano | Mudanzas360',
     description: conEstrella('Portes en Madrid para un sofá, una cama o unas cajas.', ['trato', 'whatsapp']),
   },
-  'guardamuebles-madrid': meta('Guardamuebles en Madrid', 'Guarda tus muebles en Madrid entre una casa y otra.', ['cerrado', 'contacto']),
+  'guardamuebles-madrid': meta(
+    `Guardamuebles en Madrid desde ${TARIFAS.guardamueblesMes.min} €/mes`,
+    'Guarda tus muebles en Madrid entre una casa y otra.',
+    ['cerrado', 'contacto'],
+  ),
   'embalaje-mudanzas-madrid': meta('Embalaje para mudanzas en Madrid', 'Embalamos lo frágil para que llegue intacto a tu casa.', ['cerrado', 'trato']),
   'montaje-desmontaje-muebles-mudanza': {
     title: 'Desmontaje y montaje de muebles en tu mudanza',

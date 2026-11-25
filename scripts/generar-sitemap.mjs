@@ -19,10 +19,10 @@ import { cargarLocales, revisar as revisarLocales } from './revisar-locales.mjs'
 const estricto = process.argv.includes('--estricto');
 
 /**
- * Fecha de la última revisión del contenido. Cámbiala cuando actualices los textos: Google solo
- * tiene en cuenta lastmod si refleja cambios reales, así que no se pone la fecha de cada compilación.
+ * lastmod: fecha del último cambio visible de cada página, de ACTUALIZADO en
+ * src/app/datos/contacto.ts. No se pone la fecha de cada compilación: Google solo tiene en cuenta
+ * lastmod si refleja cambios reales.
  */
-// La fecha sale de REVISION, en src/app/datos/contacto.ts: una sola constante para toda la web.
 
 const MAX_TITLE = 60;
 const MAX_DESCRIPTION = 158;
@@ -31,7 +31,14 @@ const MIN_PALABRAS = 600;
 const MIN_PALABRAS_GUIA = 1200;
 const MIN_PALABRAS_PRECIOS = 2000;
 const MAX_COMPARTIDO_ZONAS = 0.3;
-const CON_PRECIO = new Set(['precios', 'calculadora-mudanza', 'guias/cuanto-cuesta-una-mudanza-en-madrid']);
+const CON_PRECIO = new Set([
+  'precios',
+  'calculadora-mudanza',
+  'guias/cuanto-cuesta-una-mudanza-en-madrid',
+  // Aprobado por el dueño el 25-11-2026: precio de partida en el título.
+  'mudanzas-oficinas-madrid',
+  'guardamuebles-madrid',
+]);
 
 async function cargarDatos() {
   // esbuild ya viene instalado con @angular/build: convierte los datos en TypeScript a un módulo.
@@ -44,7 +51,7 @@ async function cargarDatos() {
         export { PAGINAS } from './src/app/landing/landing-data';
         export { PAGINA_INICIO } from './src/app/landing/pagina-inicio';
         export { ETIQUETAS, RUTAS_HERRAMIENTAS, RUTAS_LANDING, RUTAS_LEGALES, RUTAS_ZONAS } from './src/app/landing/rutas';
-        export { SITE_URL, REVISION } from './src/app/datos/contacto';
+        export { SITE_URL, ACTUALIZADO } from './src/app/datos/contacto';
       `,
       resolveDir: RAIZ,
       loader: 'ts',
@@ -95,7 +102,7 @@ function validar({ ETIQUETAS, PAGINAS, PAGINA_INICIO, RUTAS_LANDING, RUTAS_ZONAS
       problemas.push(`${id}: description de ${p.description.length} caracteres`);
     }
     if (!p.description.startsWith('⭐ ')) problemas.push(`${id}: description sin la estrella de Google`);
-    // Precio solo en /precios/, la calculadora y la guía de precios.
+    // Precio solo en /precios/, la calculadora, la guía de precios y las demás páginas de CON_PRECIO.
     if (!CON_PRECIO.has(p.path) && /€/.test(p.title + p.description)) problemas.push(`${id}: precio en el title o la description`);
     if (vistos.title.has(p.title)) problemas.push(`${id}: title repetido`);
     if (vistos.description.has(p.description)) problemas.push(`${id}: description repetida`);
@@ -162,19 +169,33 @@ function tejasDe(p) {
   return s;
 }
 
-function crearSitemap({ RUTAS_HERRAMIENTAS, RUTAS_LANDING, RUTAS_LEGALES, SITE_URL, REVISION, locales }) {
+/**
+ * Fecha del último cambio visible de una página (ACTUALIZADO en datos/contacto.ts): la propia de la
+ * página si la tiene; si no, la de las páginas con opiniones o la común a toda la web.
+ */
+function fechaDe(path, conOpiniones, ACTUALIZADO) {
+  return ACTUALIZADO.paginas[path] ?? (conOpiniones ? ACTUALIZADO.opiniones : ACTUALIZADO.base);
+}
+
+function crearSitemap({ PAGINAS, RUTAS_HERRAMIENTAS, RUTAS_LANDING, RUTAS_LEGALES, SITE_URL, ACTUALIZADO, locales }) {
+  // Las mismas páginas que muestran opiniones en landing-page.ts, más la portada y /opiniones/.
+  const tipos = new Map(PAGINAS.map((p) => [p.path, p.tipo]));
+  const conOpiniones = (path) => ['servicio', 'ruta', 'zona'].includes(tipos.get(path)) || path === 'precios';
   const urls = [
-    { loc: `${SITE_URL}/` },
-    ...RUTAS_LANDING.map((path) => ({ loc: `${SITE_URL}/${path}/` })),
-    ...RUTAS_HERRAMIENTAS.map((path) => ({ loc: `${SITE_URL}/${path}/` })),
-    // Páginas servicio × zona (contenido/indice.ts).
-    ...locales.PAGINAS.map((p) => ({ loc: `${SITE_URL}/${p.servicio}/${p.zona}/` })),
+    { loc: `${SITE_URL}/`, fecha: fechaDe('', true, ACTUALIZADO) },
+    ...RUTAS_LANDING.map((path) => ({ loc: `${SITE_URL}/${path}/`, fecha: fechaDe(path, conOpiniones(path), ACTUALIZADO) })),
+    ...RUTAS_HERRAMIENTAS.map((path) => ({ loc: `${SITE_URL}/${path}/`, fecha: fechaDe(path, path === 'opiniones', ACTUALIZADO) })),
+    // Páginas servicio × zona (contenido/indice.ts): no muestran opiniones.
+    ...locales.PAGINAS.map((p) => ({
+      loc: `${SITE_URL}/${p.servicio}/${p.zona}/`,
+      fecha: fechaDe(`${p.servicio}/${p.zona}`, false, ACTUALIZADO),
+    })),
     // Indexables, pero sin prioridad frente al contenido comercial.
-    ...RUTAS_LEGALES.map(({ path }) => ({ loc: `${SITE_URL}/${path}/`, prioridad: '0.2' })),
+    ...RUTAS_LEGALES.map(({ path }) => ({ loc: `${SITE_URL}/${path}/`, prioridad: '0.2', fecha: fechaDe(path, false, ACTUALIZADO) })),
   ];
   const entradas = urls.map(
-    ({ loc, prioridad }) =>
-      `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${REVISION.iso}</lastmod>${
+    ({ loc, prioridad, fecha }) =>
+      `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${fecha}</lastmod>${
         prioridad ? `\n    <priority>${prioridad}</priority>` : ''
       }\n  </url>`,
   );

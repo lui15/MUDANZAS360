@@ -57,6 +57,24 @@ export function enlaceWhatsApp(mensaje: string = MENSAJE_WHATSAPP): string {
 export const REVISION = { texto: 'noviembre 2026', iso: '2026-11-09' } as const;
 
 /**
+ * lastmod del sitemap: fecha del último cambio visible de cada página (Google solo lo tiene en
+ * cuenta si refleja cambios reales). Cuando cambies el texto de una página, añade su ruta en
+ * `paginas` con la fecha del cambio.
+ *  - base: último cambio común a todas las páginas (18-11-2026: teléfono 624 67 13 74 en toda la
+ *    web y botón de WhatsApp en la cabecera).
+ *  - opiniones: páginas con el bloque de opiniones (portada, servicios, rutas, zonas, /precios/ y
+ *    /opiniones/), que cambiaron el 24-11-2026 al dejar solo la reseña real de Google.
+ */
+export const ACTUALIZADO = {
+  base: '2026-11-18',
+  opiniones: '2026-11-24',
+  paginas: {
+    'mudanzas-oficinas-madrid': '2026-11-25',
+    'guardamuebles-madrid': '2026-11-25',
+  } as Record<string, string>,
+};
+
+/**
  * Ruta pública de una página. Hostinger redirige /ruta a /ruta/, así que todas las URL
  * canónicas llevan barra final (menos la portada y los archivos).
  */

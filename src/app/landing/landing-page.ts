@@ -175,6 +175,16 @@ export class LandingPage implements OnDestroy {
           { nombre: 'Embalaje completo (materiales y mano de obra)', precio: textoRango(t.embalaje) },
           { nombre: 'Caja de cartón reforzada', precio: textoRango(t.caja, '€/caja') },
         ];
+      case 'mudanzas-oficinas-madrid':
+        return [
+          { nombre: 'Por puesto de trabajo', precio: textoRango(t.oficinaPuesto) },
+          { nombre: 'Oficina pequeña', precio: textoRango(t.oficinaPequena) },
+        ];
+      case 'guardamuebles-madrid':
+        return [
+          { nombre: 'Guardamuebles, según el espacio', precio: textoRango({ min: t.guardamueblesMes.min }, '€/mes') },
+          { nombre: 'Por metro cúbico', precio: `${t.guardamueblesM3Mes} €/m³ al mes` },
+        ];
       case 'montaje-desmontaje-muebles-mudanza':
         return [
           { nombre: 'Desmontaje y montaje, por mueble', precio: textoRango(t.montajeMueble) },
