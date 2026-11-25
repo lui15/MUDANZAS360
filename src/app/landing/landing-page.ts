@@ -182,9 +182,7 @@ export class LandingPage implements OnDestroy {
         ];
       case 'guardamuebles-madrid':
         return [
-          { nombre: 'Guardamuebles, según el espacio', precio: textoRango({ min: t.guardamueblesMes.min }, '€/mes') },
-          { nombre: 'Por metro cúbico', precio: `${t.guardamueblesM3Mes} €/m³ al mes` },
-        ];
+          { nombre: 'Guardamuebles, según el espacio', precio: textoRango({ min: t.guardamueblesMes.min }, '€/mes') },        ];
       case 'montaje-desmontaje-muebles-mudanza':
         return [
           { nombre: 'Desmontaje y montaje, por mueble', precio: textoRango(t.montajeMueble) },

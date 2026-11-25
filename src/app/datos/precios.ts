@@ -62,8 +62,6 @@ export const TARIFAS = {
   montajeMueble: { min: 40 },
   elevador: { min: 150, max: 300 },
   guardamueblesMes: { min: 40, max: 120 },
-  /** Guardamuebles por metro cúbico y mes. */
-  guardamueblesM3Mes: 18,
   plantaSinAscensor: { min: 20, max: 40 },
   /** Recargo en porcentaje sobre el precio de la mudanza (24-48 h). */
   urgentePct: { min: 15, max: 25 },

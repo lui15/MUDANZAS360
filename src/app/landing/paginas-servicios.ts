@@ -519,7 +519,7 @@ export const PAGINAS_SERVICIOS: PaginaSeo[] = [
     faqs: [
       {
         pregunta: '¿Cuánto cuesta un guardamuebles en Madrid?',
-        respuesta: `Desde ${T.guardamueblesMes.min} €/mes, según el espacio que ocupen tus cosas; como referencia, ${T.guardamueblesM3Mes} €/m³ al mes, IVA incluido. Además está el transporte de ida y vuelta. Te lo detallamos todo en un precio cerrado por escrito con tu caso concreto.`,
+        respuesta: `Desde ${T.guardamueblesMes.min} €/mes: entre ${T.guardamueblesMes.min} y ${T.guardamueblesMes.max} €/mes según el espacio que ocupen tus cosas, IVA incluido. Además está el transporte de ida y vuelta. Te lo detallamos todo en un precio cerrado por escrito con tu caso concreto.`,
         enlaces: [{ texto: 'Ver todos los precios', ruta: '/precios/' }],
       },
       {
