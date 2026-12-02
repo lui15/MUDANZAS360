@@ -212,9 +212,9 @@ export const PAGINAS_SERVICIOS: PaginaSeo[] = [
     path: 'mudanzas-oficinas-madrid',
     tipo: 'servicio',
     padre: 'servicios',
-    title: 'Mudanzas de oficinas en Madrid desde 80 € por puesto',
+    title: 'Mudanzas de oficinas y empresas en Madrid desde 80 €/puesto',
     description:
-      'Traslado de oficinas, locales y negocios en Madrid con planificación por fases para interrumpir lo mínimo tu actividad. Pide tu presupuesto sin compromiso.',
+      'Traslado de oficinas, empresas, locales y negocios en Madrid con planificación por fases para interrumpir lo mínimo tu actividad. Pide tu presupuesto sin compromiso.',
     etiqueta: 'Mudanzas de oficinas en Madrid',
     resumen: 'Traslados de oficinas y locales, planificados para reducir el tiempo sin actividad.',
     h1: { antes: 'Mudanzas de oficinas', resaltado: 'y locales en Madrid', despues: '' },

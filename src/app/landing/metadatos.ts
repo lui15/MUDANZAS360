@@ -121,8 +121,8 @@ export const METADATOS: Record<string, { title: string; description: string }> =
     description: conEstrella('Mudanzas de pisos en Madrid, del estudio al chalet.', ['visita', 'cerrado']),
   },
   'mudanzas-oficinas-madrid': meta(
-    `Mudanzas de oficinas en Madrid desde ${TARIFAS.oficinaPuesto.min} € por puesto`,
-    'Traslado de oficinas en Madrid sin parar tu actividad.',
+    `Mudanzas de oficinas y empresas en Madrid desde ${TARIFAS.oficinaPuesto.min} €/puesto`,
+    ['Traslado de oficinas y empresas en Madrid sin parar tu actividad.', 'Oficinas y empresas en Madrid sin parar tu actividad.'],
     ['visita', 'contacto'],
   ),
   'portes-madrid': {
