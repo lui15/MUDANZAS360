@@ -13,26 +13,21 @@ import {
 } from '@angular/core';
 
 import { AnaliticaService } from '../compartido/analitica.service';
-import { AsiTrabajamosCorto } from '../compartido/asi-trabajamos';
 import { Icono, IconoId } from '../compartido/iconos';
 import { PASOS_PRESUPUESTO, SERVICIOS_FORMULARIO, Servicio } from '../datos/catalogo-servicios';
 import { enlaceWhatsApp } from '../datos/contacto';
 import { normalizar } from '../datos/precios';
 import {
-  ASCENSORES_FORM,
-  AscensorForm,
-  CUANDO,
+  ACCESOS_FORM,
+  Ascensor,
+  CUANDO_FORM,
   Cuando,
   DatosPrevios,
   EXTRAS_FORM,
   EstadoPresupuesto,
   ExtraForm,
-  PLANTAS_FORM,
+  PLANTAS,
   SUGERENCIAS_LUGAR,
-  TEXTO_ASCENSOR,
-  TIPOS_LUGAR,
-  TipoLugar,
-  acceso,
   adaptarPrevios,
   cifrasTelefono,
   errorEmail,
@@ -44,10 +39,9 @@ import {
   opcionesTamano,
   pideDestino,
   precioOrientativo,
-  preguntaAscensor,
   preguntaPlanta,
   telefonoVisible,
-  textoTipo,
+  textoAcceso,
   textoCuando,
 } from './modelo';
 
@@ -80,28 +74,25 @@ type Campo =
   | 'servicio'
   | 'tamano'
   | 'origen'
-  | 'tipoOrigen'
+  | 'accesoOrigen'
   | 'plantaOrigen'
-  | 'ascensorOrigen'
   | 'destino'
-  | 'tipoDestino'
+  | 'accesoDestino'
   | 'plantaDestino'
-  | 'ascensorDestino'
   | 'cuando'
   | 'fecha'
   | 'nombre'
   | 'telefono'
-  | 'email'
-  | 'privacidad';
+  | 'email';
 
 /** Campos de cada paso, en el orden en que se muestran. */
 const CAMPOS_PASO: Campo[][] = [
-  ['servicio'],
-  ['tamano'],
-  ['origen', 'tipoOrigen', 'plantaOrigen', 'ascensorOrigen', 'destino', 'tipoDestino', 'plantaDestino', 'ascensorDestino'],
-  ['cuando', 'fecha'],
-  ['nombre', 'telefono', 'email', 'privacidad'],
+  ['servicio', 'tamano'],
+  ['origen', 'accesoOrigen', 'plantaOrigen', 'destino', 'accesoDestino', 'plantaDestino'],
+  ['cuando', 'fecha', 'nombre', 'telefono', 'email'],
 ];
+
+const ULTIMO_PASO = CAMPOS_PASO.length - 1;
 
 /** UUID para identificar cada envío; permite reintentar sin duplicar registros. */
 function nuevoId(): string {
@@ -116,11 +107,6 @@ function nuevoId(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-/** Subtítulos propios del formulario: sin promesas de precio en pantalla. */
-const SUBTITULOS: Partial<Record<string, string>> = {
-  tamano: 'Aproximado: nos ayuda a preparar tu presupuesto',
-  recorrido: 'Primero la recogida y después la entrega',
-};
 
 function hoyISO(): string {
   const hoy = new Date();
@@ -128,13 +114,14 @@ function hoyISO(): string {
 }
 
 /**
- * Formulario de presupuesto en 5 pantallas, pensado para el pulgar. Guarda el progreso en
+ * Formulario de presupuesto en 3 pantallas cortas, pensado para el pulgar: lo mínimo para
+ * preparar el presupuesto; el resto (correo, notas, extras) va plegado y es opcional. Guarda el progreso en
  * sessionStorage y envía a la Central de solicitudes (misma tabla y columnas de siempre).
  */
 @Component({
   selector: 'app-presupuesto-wizard',
   standalone: true,
-  imports: [Icono, AsiTrabajamosCorto],
+  imports: [Icono],
   templateUrl: './presupuesto-wizard.html',
   styleUrl: './presupuesto-wizard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -147,12 +134,11 @@ export class PresupuestoWizard implements OnDestroy {
 
   readonly pasos = PASOS_PRESUPUESTO;
   readonly servicios = SERVICIOS_FORMULARIO;
-  readonly ascensores = ASCENSORES_FORM;
-  readonly plantas = PLANTAS_FORM;
-  readonly tiposLugar = TIPOS_LUGAR;
+  readonly accesos = ACCESOS_FORM;
+  readonly plantas = PLANTAS;
   readonly preguntaPlanta = preguntaPlanta;
-  readonly preguntaAscensor = preguntaAscensor;
-  readonly cuandoOpciones = CUANDO;
+  readonly cuandoOpciones = CUANDO_FORM;
+  readonly ultimoPaso = ULTIMO_PASO;
   readonly extrasOpciones = EXTRAS_FORM;
   readonly fechaMinima = hoyISO();
 
@@ -166,11 +152,35 @@ export class PresupuestoWizard implements OnDestroy {
   readonly tocados = signal<ReadonlySet<Campo>>(new Set());
   /** Campo de lugar con las sugerencias abiertas. */
   readonly sugerenciasDe = signal<'origen' | 'destino' | null>(null);
+  /** Paso 1: vuelve a mostrar las tarjetas de servicio aunque ya haya uno elegido. */
+  readonly cambiandoServicio = signal(false);
+  /** Paso 3: «Añadir detalles» (correo, notas y extras) desplegado. */
+  readonly detallesAbiertos = signal(false);
 
-  readonly pasoInfo = computed(() => {
-    const p = this.pasos[this.paso()];
-    return { ...p, subtitulo: SUBTITULOS[p.id] ?? p.subtitulo };
+  readonly pasoInfo = computed(() => this.pasos[this.paso()]);
+  /** Direcciones del paso 2: recogida y, salvo en guardamuebles, entrega. */
+  readonly lugares = computed(() => {
+    const desde = {
+      lugar: 'Origen' as const,
+      campo: 'origen' as const,
+      acceso: 'accesoOrigen' as const,
+      planta: 'plantaOrigen' as const,
+      etiqueta: this.conDestino() ? 'Desde' : 'Municipio o barrio',
+      ejemplo: 'Ej.: Chamberí, Getafe…',
+    };
+    if (!this.conDestino()) return [desde];
+    const hasta = {
+      lugar: 'Destino' as const,
+      campo: 'destino' as const,
+      acceso: 'accesoDestino' as const,
+      planta: 'plantaDestino' as const,
+      etiqueta: 'Hasta',
+      ejemplo: this.esNacional() ? 'Ej.: Valencia, Sevilla…' : 'Ej.: Leganés, Retiro…',
+    };
+    return [desde, hasta];
   });
+  /** En el paso 1 se ven las tarjetas de servicio o, ya elegido, los tamaños. */
+  readonly eligiendoServicio = computed(() => !this.estado().servicio || this.cambiandoServicio());
   readonly tamanos = computed(() => opcionesTamano(this.estado().servicio));
   readonly conDestino = computed(() => pideDestino(this.estado().servicio));
   readonly esNacional = computed(() => this.estado().servicio === 'Mudanza nacional');
@@ -179,7 +189,10 @@ export class PresupuestoWizard implements OnDestroy {
   readonly resumen = computed(() => lineasResumen(this.estado()));
   readonly enlaceWhatsApp = computed(() =>
     enlaceWhatsApp(
-      mensajeWhatsApp(this.estado(), this.paso() === 4 || this.enviado() || this.errorEnvio()),
+      mensajeWhatsApp(
+        this.estado(),
+        this.paso() === ULTIMO_PASO || this.enviado() || this.errorEnvio(),
+      ),
     ),
   );
   readonly errores = computed(() => this.calcularErrores(this.estado()));
@@ -236,7 +249,8 @@ export class PresupuestoWizard implements OnDestroy {
       });
       // Empieza en el primer paso que falta por completar.
       const pendiente = CAMPOS_PASO.findIndex((_, i) => !this.pasoValido(i));
-      this.paso.set(pendiente === -1 ? 4 : pendiente);
+      this.paso.set(pendiente === -1 ? ULTIMO_PASO : pendiente);
+      this.cambiandoServicio.set(false);
     }
 
     this.abierto.set(true);
@@ -293,41 +307,35 @@ export class PresupuestoWizard implements OnDestroy {
     this.errorEnvio.set(false);
   }
 
-  /** Paso 1: al tocar una tarjeta se pasa al siguiente. */
+  /** Paso 1: al tocar un servicio aparecen sus tamaños en la misma pantalla. */
   elegirServicio(servicio: Servicio): void {
     const cambia = servicio !== this.estado().servicio;
     this.estado.update((e) => ({ ...e, servicio, ...(cambia ? { tamano: '' } : {}) }));
+    this.cambiandoServicio.set(false);
+    this.errorEnvio.set(false);
+    this.enfocarPaso();
+  }
+
+  /** Paso 1: al tocar un tamaño se pasa solo al paso 2, sin «Continuar». */
+  elegirTamano(id: string): void {
+    this.poner('tamano', id);
     this.avanzar();
   }
 
-  /** Paso 2: se marca la opción y se avanza con «Continuar». */
-  elegirTamano(id: string): void {
-    this.poner('tamano', id);
-  }
-
-  /** Tipo de inmueble: en una casa no hay planta ni ascensor que preguntar. */
-  elegirTipo(lugar: 'Origen' | 'Destino', tipo: TipoLugar): void {
-    this.estado.update((e) => {
-      const r = acceso(tipo, e[`planta${lugar}`], e[`ascensor${lugar}`]);
-      return { ...e, [`tipo${lugar}`]: tipo, [`planta${lugar}`]: r.planta, [`ascensor${lugar}`]: r.ascensor };
-    });
+  /** Acceso: la planta solo se guarda (y se pide) sin ascensor. */
+  elegirAcceso(lugar: 'Origen' | 'Destino', valor: Ascensor): void {
+    this.estado.update((e) => ({
+      ...e,
+      [`acceso${lugar}`]: valor,
+      [`planta${lugar}`]: preguntaPlanta(valor) ? e[`planta${lugar}`] : '',
+    }));
     this.errorEnvio.set(false);
-    this.tocar(`tipo${lugar}` as Campo);
+    this.tocar(`acceso${lugar}` as Campo);
   }
 
-  /** Planta: en el bajo no se pregunta el ascensor y se guarda «no aplica». */
   elegirPlanta(lugar: 'Origen' | 'Destino', planta: string): void {
-    this.estado.update((e) => {
-      const r = acceso(e[`tipo${lugar}`], planta, e[`ascensor${lugar}`]);
-      return { ...e, [`planta${lugar}`]: r.planta, [`ascensor${lugar}`]: r.ascensor };
-    });
-    this.errorEnvio.set(false);
+    this.poner(`planta${lugar}`, planta);
     this.tocar(`planta${lugar}` as Campo);
-  }
-
-  elegirAscensor(lugar: 'Origen' | 'Destino', valor: AscensorForm): void {
-    this.poner(`ascensor${lugar}`, valor);
-    this.tocar(`ascensor${lugar}` as Campo);
   }
 
   elegirCuando(valor: Cuando): void {
@@ -403,6 +411,12 @@ export class PresupuestoWizard implements OnDestroy {
 
   atras(): void {
     if (this.paso() === 0) {
+      // Con los tamaños a la vista, «Atrás» vuelve a los servicios antes de cerrar.
+      if (!this.eligiendoServicio()) {
+        this.cambiandoServicio.set(true);
+        this.enfocarPaso();
+        return;
+      }
       this.cerrar();
       return;
     }
@@ -438,18 +452,14 @@ export class PresupuestoWizard implements OnDestroy {
     if (!e.servicio) err.servicio = 'Elige qué necesitas.';
     if (!e.tamano) err.tamano = 'Elige el tamaño, aunque sea aproximado.';
     const lugar = (l: 'Origen' | 'Destino', donde: string) => {
-      const tipo = e[`tipo${l}`];
-      const planta = e[`planta${l}`];
-      const asc = e[`ascensor${l}`];
+      const acceso = e[`acceso${l}`];
       if (!e[l === 'Origen' ? 'origen' : 'destino'].trim())
         err[l === 'Origen' ? 'origen' : 'destino'] = `Escribe el municipio o barrio ${donde}.`;
-      if (!tipo) err[`tipo${l}`] = `Elige qué tipo de inmueble es ${donde}.`;
-      else if (preguntaPlanta(tipo) && !planta) err[`planta${l}`] = `Falta la planta ${donde}.`;
-      else if (preguntaAscensor(tipo, planta) && (!asc || asc === 'no-aplica'))
-        err[`ascensor${l}`] = `Falta saber si hay ascensor ${donde.replace(/^de /, 'en ')}.`;
+      if (!acceso) err[`acceso${l}`] = `Elige si hay ascensor ${donde}.`;
+      else if (preguntaPlanta(acceso) && !e[`planta${l}`]) err[`planta${l}`] = `Elige la planta ${donde}.`;
     };
-    lugar('Origen', pideDestino(e.servicio) ? 'de la recogida' : 'donde recogemos');
-    if (pideDestino(e.servicio)) lugar('Destino', 'de la entrega');
+    lugar('Origen', pideDestino(e.servicio) ? 'en la recogida' : 'donde recogemos');
+    if (pideDestino(e.servicio)) lugar('Destino', 'en la entrega');
     if (!e.cuando) err.cuando = 'Elige cuándo te vendría bien.';
     if (e.cuando === 'fecha') {
       if (!e.fecha) err.fecha = 'Elige la fecha.';
@@ -460,7 +470,6 @@ export class PresupuestoWizard implements OnDestroy {
     if (tel) err.telefono = tel;
     const email = errorEmail(e.email);
     if (email) err.email = email;
-    if (!e.privacidad) err.privacidad = 'Necesitamos tu permiso para responderte.';
     return err;
   }
 
@@ -470,7 +479,6 @@ export class PresupuestoWizard implements OnDestroy {
     const e = this.estado();
     const precio = precioOrientativo(e);
     const destino = pideDestino(e.servicio);
-    const ascensor = (a: AscensorForm) => (a ? TEXTO_ASCENSOR[a] : null);
     const descripcion = lineasResumen(e)
       .map(([k, v]) => `${k}: ${v}`)
       .join('\n');
@@ -487,12 +495,13 @@ export class PresupuestoWizard implements OnDestroy {
         tamano: nombreTamano(e.servicio, e.tamano),
         origen: e.origen.trim(),
         destino: destino ? e.destino.trim() : null,
-        tipoOrigen: textoTipo(e.tipoOrigen) || null,
-        plantaOrigen: e.plantaOrigen || (e.tipoOrigen ? 'no aplica' : null),
-        ascensorOrigen: ascensor(e.ascensorOrigen),
-        tipoDestino: destino ? textoTipo(e.tipoDestino) || null : null,
-        plantaDestino: destino ? e.plantaDestino || (e.tipoDestino ? 'no aplica' : null) : null,
-        ascensorDestino: destino ? ascensor(e.ascensorDestino) : null,
+        // Mismas claves que antes para el panel; el tipo de inmueble ya no se pregunta.
+        tipoOrigen: null,
+        plantaOrigen: e.plantaOrigen || null,
+        ascensorOrigen: textoAcceso(e.accesoOrigen) || null,
+        tipoDestino: null,
+        plantaDestino: destino ? e.plantaDestino || null : null,
+        ascensorDestino: destino ? textoAcceso(e.accesoDestino) || null : null,
         cuando: textoCuando({ cuando: e.cuando, fecha: '' }),
         fecha: e.cuando === 'fecha' ? e.fecha : null,
         extras: e.extras.map((x) => EXTRAS_FORM.find((o) => o.id === x)?.nombre ?? x),
@@ -583,6 +592,8 @@ export class PresupuestoWizard implements OnDestroy {
     this.enviado.set(false);
     this.errorEnvio.set(false);
     this.tocados.set(new Set());
+    this.cambiandoServicio.set(false);
+    this.detallesAbiertos.set(false);
     this.ultimoEnvio = null;
     this.pasoRegistrado = -1;
     almacen.borrar(CLAVE_ESTADO);
@@ -603,8 +614,7 @@ export class PresupuestoWizard implements OnDestroy {
       this.pasoRegistrado = Number(registrado ?? -1);
       this.estado.set({
         ...estadoVacio(),
-        ...adaptarPrevios(estado as Parameters<typeof adaptarPrevios>[0]),
-        privacidad: false,
+        ...adaptarPrevios(estado as DatosPrevios),
       });
       this.paso.set(Math.min(Math.max(Number(paso) || 0, 0), this.pasos.length - 1));
     } catch {

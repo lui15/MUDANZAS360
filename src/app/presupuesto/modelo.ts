@@ -18,12 +18,14 @@ import {
 } from '../datos/precios';
 import { ETIQUETAS, RUTAS_ZONAS } from '../landing/rutas';
 
-/** Acceso de la calculadora (ella sigue usando estos valores). */
+/**
+ * Acceso de cada dirección: una sola pregunta con tres respuestas. La planta solo se pide
+ * «sin ascensor», que es cuando cambia el trabajo. La calculadora usa los mismos valores.
+ */
 export type Ascensor = 'ascensor' | 'sin-ascensor' | 'bajo' | '';
-/** Ascensor en el formulario. «no-aplica» en casas y en planta baja. */
-export type AscensorForm = 'no' | 'pequeno' | 'grande' | 'no-aplica' | '';
-/** Qué hay en cada dirección. */
-export type TipoLugar = 'piso' | 'casa' | 'local' | 'trastero' | '';
+/** Formatos antiguos (sesiones guardadas con el formulario de 5 pasos). */
+type AscensorAntiguo = 'no' | 'pequeno' | 'grande' | 'no-aplica';
+type TipoAntiguo = 'piso' | 'casa' | 'local' | 'trastero' | '';
 export type Cuando = 'pronto' | 'semana' | 'mes' | 'fecha' | '';
 export type ExtraForm = 'embalaje' | 'montaje' | 'guardamuebles';
 
@@ -32,11 +34,9 @@ export interface EstadoPresupuesto {
   tamano: string;
   origen: string;
   destino: string;
-  tipoOrigen: TipoLugar;
-  tipoDestino: TipoLugar;
-  ascensorOrigen: AscensorForm;
+  accesoOrigen: Ascensor;
   plantaOrigen: string;
-  ascensorDestino: AscensorForm;
+  accesoDestino: Ascensor;
   plantaDestino: string;
   cuando: Cuando;
   fecha: string;
@@ -46,16 +46,17 @@ export interface EstadoPresupuesto {
   telefono: string;
   email: string;
   notas: string;
-  privacidad: boolean;
 }
 
 /**
- * Lo que otra página puede dejar relleno al abrir el formulario. La calculadora todavía envía
- * su propio formato de ascensor; `adaptarPrevios` lo traduce al del formulario.
+ * Lo que otra página (o una sesión antigua) puede dejar relleno al abrir el formulario.
+ * La calculadora envía `ascensorOrigen`/`ascensorDestino`; `adaptarPrevios` lo traduce.
  */
-export type DatosPrevios = Partial<Omit<EstadoPresupuesto, 'privacidad' | 'ascensorOrigen' | 'ascensorDestino'>> & {
-  ascensorOrigen?: AscensorForm | Ascensor;
-  ascensorDestino?: AscensorForm | Ascensor;
+export type DatosPrevios = Partial<EstadoPresupuesto> & {
+  ascensorOrigen?: Ascensor | AscensorAntiguo | '';
+  ascensorDestino?: Ascensor | AscensorAntiguo | '';
+  tipoOrigen?: TipoAntiguo;
+  tipoDestino?: TipoAntiguo;
 };
 
 export const estadoVacio = (): EstadoPresupuesto => ({
@@ -63,11 +64,9 @@ export const estadoVacio = (): EstadoPresupuesto => ({
   tamano: '',
   origen: '',
   destino: '',
-  tipoOrigen: '',
-  tipoDestino: '',
-  ascensorOrigen: '',
+  accesoOrigen: '',
   plantaOrigen: '',
-  ascensorDestino: '',
+  accesoDestino: '',
   plantaDestino: '',
   cuando: '',
   fecha: '',
@@ -76,7 +75,6 @@ export const estadoVacio = (): EstadoPresupuesto => ({
   telefono: '',
   email: '',
   notas: '',
-  privacidad: false,
 });
 
 /* ----------------------------- Paso 2: tamaño ----------------------------- */
@@ -230,69 +228,46 @@ export const ASCENSORES: readonly { id: Exclude<Ascensor, ''>; nombre: string }[
 
 export const PLANTAS: readonly string[] = ['1ª', '2ª', '3ª', '4ª', '5ª', '6ª o más'];
 
-/*
- * Cada dirección se pide en este orden, y cada pregunta aparece cuando hace falta:
- *   1. municipio o barrio → 2. tipo de inmueble → 3. planta (no en casas) → 4. ascensor (no en el bajo).
- */
-export const TIPOS_LUGAR: readonly { id: Exclude<TipoLugar, ''>; nombre: string; texto: string }[] = [
-  { id: 'piso', nombre: 'Piso', texto: 'piso' },
-  { id: 'casa', nombre: 'Casa o chalet', texto: 'casa o chalet' },
-  { id: 'local', nombre: 'Local u oficina', texto: 'local u oficina' },
-  { id: 'trastero', nombre: 'Trastero o garaje', texto: 'trastero o garaje' },
+/** Las tres respuestas de acceso del formulario. */
+export const ACCESOS_FORM: readonly { id: Exclude<Ascensor, ''>; nombre: string; texto: string }[] = [
+  { id: 'ascensor', nombre: 'Con ascensor', texto: 'con ascensor' },
+  { id: 'sin-ascensor', nombre: 'Sin ascensor', texto: 'sin ascensor' },
+  { id: 'bajo', nombre: 'Bajo o casa', texto: 'bajo o casa' },
 ];
 
-export const PLANTAS_FORM: readonly string[] = ['Sótano', 'Bajo', '1ª', '2ª', '3ª', '4ª', '5ª', '6ª o más'];
+export const textoAcceso = (a: Ascensor): string => ACCESOS_FORM.find((x) => x.id === a)?.texto ?? '';
 
-/** En una casa no se pregunta la planta. */
-export const preguntaPlanta = (tipo: TipoLugar): boolean => !!tipo && tipo !== 'casa';
-/** Ni en una casa ni en un bajo se pregunta el ascensor. */
-export const preguntaAscensor = (tipo: TipoLugar, planta: string): boolean =>
-  preguntaPlanta(tipo) && !!planta && planta !== 'Bajo';
-
-export const ASCENSORES_FORM: readonly { id: Exclude<AscensorForm, '' | 'no-aplica'>; nombre: string }[] = [
-  { id: 'no', nombre: 'No tiene' },
-  { id: 'pequeno', nombre: 'Sí, pequeño' },
-  { id: 'grande', nombre: 'Sí, amplio (caben muebles)' },
-];
-
-/** Texto del ascensor para el resumen y para `details`. */
-export const TEXTO_ASCENSOR: Record<Exclude<AscensorForm, ''>, string> = {
-  no: 'sin ascensor',
-  pequeno: 'ascensor pequeño',
-  grande: 'ascensor amplio',
-  'no-aplica': 'no aplica',
-};
-
-export const textoTipo = (tipo: TipoLugar): string => TIPOS_LUGAR.find((t) => t.id === tipo)?.texto ?? '';
-
-/** Deja planta y ascensor coherentes con el tipo de inmueble. */
-export function acceso(tipo: TipoLugar, planta: string, ascensor: AscensorForm): { planta: string; ascensor: AscensorForm } {
-  const p = preguntaPlanta(tipo) && PLANTAS_FORM.includes(planta) ? planta : '';
-  if (!preguntaAscensor(tipo, p)) return { planta: p, ascensor: tipo && (p || tipo === 'casa') ? 'no-aplica' : '' };
-  return { planta: p, ascensor: ascensor === 'no-aplica' ? '' : ascensor };
-}
+/** La planta solo se pregunta cuando no hay ascensor. */
+export const preguntaPlanta = (a: Ascensor): boolean => a === 'sin-ascensor';
 
 type Lugar = 'Origen' | 'Destino';
 
-/** Formato de la calculadora («ascensor», «sin-ascensor», «bajo») traducido al del formulario. */
-function desdeCalculadora(datos: DatosPrevios, lugar: Lugar): Partial<EstadoPresupuesto> {
+/** Acceso a partir de lo que llegue: el de ahora, el de la calculadora o el del formulario antiguo. */
+function accesoDesde(datos: DatosPrevios, lugar: Lugar): Ascensor {
+  const actual = datos[`acceso${lugar}`];
+  if (actual) return actual;
   const a = datos[`ascensor${lugar}`];
-  const planta = datos[`planta${lugar}`] ?? '';
-  const tipo: TipoLugar = datos[`tipo${lugar}`] ?? (a === 'ascensor' || a === 'sin-ascensor' ? 'piso' : '');
-  const ascensor: AscensorForm = a === 'sin-ascensor' ? 'no' : a === 'ascensor' || a === 'bajo' || !a ? '' : a;
-  const r = acceso(tipo, planta, ascensor);
-  return { [`tipo${lugar}`]: tipo, [`planta${lugar}`]: r.planta, [`ascensor${lugar}`]: r.ascensor };
+  if (a === 'ascensor' || a === 'pequeno' || a === 'grande') return 'ascensor';
+  if (a === 'sin-ascensor' || a === 'no') return 'sin-ascensor';
+  if (a === 'bajo' || a === 'no-aplica') return 'bajo';
+  return datos[`tipo${lugar}`] === 'casa' ? 'bajo' : '';
 }
 
 /** Traduce lo que llega de otras páginas o de una sesión antigua al formato del formulario. */
 export function adaptarPrevios(datos: DatosPrevios): Partial<EstadoPresupuesto> {
-  const { ascensorOrigen, ascensorDestino, plantaOrigen, plantaDestino, tipoOrigen, tipoDestino, ...resto } = datos;
+  const { ascensorOrigen, ascensorDestino, tipoOrigen, tipoDestino, ...resto } = datos;
   const fuera: Partial<EstadoPresupuesto> = { ...resto };
-  if (ascensorOrigen !== undefined || plantaOrigen !== undefined || tipoOrigen !== undefined) {
-    Object.assign(fuera, desdeCalculadora(datos, 'Origen'));
-  }
-  if (ascensorDestino !== undefined || plantaDestino !== undefined || tipoDestino !== undefined) {
-    Object.assign(fuera, desdeCalculadora(datos, 'Destino'));
+  for (const lugar of ['Origen', 'Destino'] as const) {
+    const traido =
+      datos[`acceso${lugar}`] !== undefined ||
+      datos[`ascensor${lugar}`] !== undefined ||
+      datos[`tipo${lugar}`] !== undefined ||
+      datos[`planta${lugar}`] !== undefined;
+    if (!traido) continue;
+    const acceso = accesoDesde(datos, lugar);
+    const planta = datos[`planta${lugar}`] ?? '';
+    fuera[`acceso${lugar}`] = acceso;
+    fuera[`planta${lugar}`] = preguntaPlanta(acceso) && PLANTAS.includes(planta) ? planta : '';
   }
   return fuera;
 }
@@ -308,6 +283,9 @@ export const CUANDO: readonly { id: Exclude<Cuando, ''>; nombre: string }[] = [
   { id: 'mes', nombre: 'Este mes' },
   { id: 'fecha', nombre: 'Tengo fecha' },
 ];
+
+/** Las que se ofrecen en el formulario: tres bastan («Esta semana» queda para sesiones antiguas). */
+export const CUANDO_FORM = CUANDO.filter((c) => c.id !== 'semana');
 
 export const EXTRAS_FORM: readonly { id: ExtraForm; nombre: string }[] = [
   { id: 'embalaje', nombre: 'Necesito embalaje' },
@@ -343,11 +321,10 @@ export function errorEmail(texto: string): string {
 
 /* ----------------------------- Resúmenes ----------------------------- */
 
-/** «Chamberí, piso, 4ª, sin ascensor» · «Getafe, local u oficina, Bajo» · «Las Rozas, casa o chalet». */
-export function textoLugar(lugar: string, tipo: TipoLugar, planta: string, ascensor: AscensorForm): string {
+/** «Chamberí, sin ascensor, 4ª» · «Getafe, con ascensor» · «Las Rozas, bajo o casa». */
+export function textoLugar(lugar: string, acceso: Ascensor, planta: string): string {
   if (!lugar.trim()) return '';
-  const elevador = ascensor && ascensor !== 'no-aplica' ? TEXTO_ASCENSOR[ascensor] : '';
-  return [lugar.trim(), textoTipo(tipo), planta, elevador].filter(Boolean).join(', ');
+  return [lugar.trim(), textoAcceso(acceso), preguntaPlanta(acceso) ? planta : ''].filter(Boolean).join(', ');
 }
 
 export function textoCuando(e: Pick<EstadoPresupuesto, 'cuando' | 'fecha'>): string {
@@ -366,8 +343,8 @@ export const textoExtras = (extras: readonly ExtraForm[]): string =>
  * la pantalla de éxito y en el mensaje de WhatsApp. Una línea por dirección.
  */
 export function lineasResumen(e: EstadoPresupuesto): [string, string][] {
-  const origen = textoLugar(e.origen, e.tipoOrigen, e.plantaOrigen, e.ascensorOrigen);
-  const destino = pideDestino(e.servicio) ? textoLugar(e.destino, e.tipoDestino, e.plantaDestino, e.ascensorDestino) : '';
+  const origen = textoLugar(e.origen, e.accesoOrigen, e.plantaOrigen);
+  const destino = pideDestino(e.servicio) ? textoLugar(e.destino, e.accesoDestino, e.plantaDestino) : '';
   const lineas: [string, string][] = [
     ['Servicio', e.servicio],
     ['Tamaño', nombreTamano(e.servicio, e.tamano)],

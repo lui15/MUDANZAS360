@@ -712,3 +712,103 @@ textarea.fp-campo {
   border-radius: 12px;
   background: var(--sky);
 }
+
+/* ===== Formulario en 3 pasos ===== */
+
+/* Paso 1: servicio ya elegido, con opción de cambiarlo */
+.fp-elegido {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #e6f3ff;
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fp-elegido span {
+  color: var(--blue-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Paso 2: cada dirección es un bloque sencillo, sin cajas ni números */
+.fp-bloque + .fp-bloque {
+  margin-top: 26px;
+}
+
+.fp-bloque .fp-segmentos {
+  margin-top: 10px;
+}
+
+.fp-etiqueta-planta {
+  margin-top: 14px;
+}
+
+.fp-segmentos.fp-plantas {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 8px;
+}
+
+/* Paso 3 */
+.fp-fecha {
+  margin-top: 10px;
+}
+
+.fp-mas {
+  display: block;
+  margin-top: 22px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--blue-deep);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fp-mas small {
+  color: #7a8799;
+  font-weight: 500;
+}
+
+.fp-detalles {
+  margin-top: 8px;
+}
+
+.fp-legal {
+  margin: 22px 0 0;
+  color: #7a8799;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fp-legal a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.fp-pie .fp-boton app-icono {
+  font-size: 20px;
+}
+
+.fp-elegido:focus-visible,
+.fp-mas:focus-visible {
+  outline: 3px solid var(--blue-light);
+  outline-offset: 2px;
+}
+
+.fp-bloque .fp-segmentos button {
+  padding-inline: 4px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}

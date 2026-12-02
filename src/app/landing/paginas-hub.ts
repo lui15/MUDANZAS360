@@ -288,14 +288,14 @@ export const PAGINAS_HUB: PaginaSeo[] = [
         titulo: 'Cómo comparar precios de mudanzas',
         parrafos: [
           'Comparar presupuestos es sensato, siempre que compares lo mismo. Antes de quedarte con el más barato, comprueba si incluye las plantas sin ascensor, el desmontaje y el montaje, el material de embalaje y, en las mudanzas nacionales, los peajes. Pregunta también qué ocurre si el volumen real es mayor que el previsto.',
-          'Desconfía de un precio que se da sin preguntar nada. Un presupuesto serio necesita saber al menos el tamaño de la vivienda, las dos direcciones, las plantas y la fecha. Nuestro formulario te pide esos datos en cinco pasos y, con ellos, te enviamos el precio cerrado por WhatsApp.',
+          'Desconfía de un precio que se da sin preguntar nada. Un presupuesto serio necesita saber al menos el tamaño de la vivienda, las dos direcciones, las plantas y la fecha. Nuestro formulario te pide esos datos en tres pasos y, con ellos, te enviamos el precio cerrado por WhatsApp.',
         ],
       },
       {
         titulo: 'Cómo obtener tu precio cerrado',
         parrafos: [
           'Si quieres una primera estimación, prueba la calculadora de mudanza: eliges el tamaño, el destino, las plantas y los extras, y ves el rango con estas mismas tarifas. Desde la calculadora puedes pedir tu precio cerrado con esos datos ya puestos.',
-          'También puedes pedirlo directamente con el formulario: son cinco pasos cortos y te respondemos por WhatsApp. Pedir presupuesto es gratis y no te obliga a contratar.',
+          'También puedes pedirlo directamente con el formulario: son tres pasos cortos y te respondemos por WhatsApp. Pedir presupuesto es gratis y no te obliga a contratar.',
         ],
       },
     ],
@@ -451,7 +451,7 @@ export const PAGINAS_HUB: PaginaSeo[] = [
       { etiqueta: 'Al terminar', valor: 'Todo revisado' },
     ],
     pasos: [
-      { titulo: 'Solicitud', texto: 'Rellenas el formulario de cinco pasos o nos escribes por WhatsApp. Nos cuentas el servicio, el recorrido, el tamaño de la vivienda y la fecha.', icono: 'solicitud', foto: 'caja-mesa' },
+      { titulo: 'Solicitud', texto: 'Rellenas el formulario de tres pasos o nos escribes por WhatsApp. Nos cuentas el servicio, el recorrido, el tamaño de la vivienda y la fecha.', icono: 'solicitud', foto: 'caja-mesa' },
       { titulo: 'Presupuesto', texto: 'Revisamos tu caso y te damos una propuesta personalizada por teléfono o WhatsApp, en la que te explicamos qué incluye.', icono: 'presupuesto', foto: 'cajas-apiladas' },
       { titulo: 'Fecha', texto: 'Si la propuesta te encaja, coordinamos contigo el día y la franja horaria, y revisamos los accesos y los permisos que puedan hacer falta.', icono: 'fecha', foto: 'furgoneta-blanca' },
       { titulo: 'Embalaje y carga', texto: 'Protegemos lo acordado, desmontamos los muebles que lo requieran y cargamos todo en el orden adecuado para la descarga.', icono: 'embalaje', foto: 'embalaje-material' },
@@ -462,7 +462,7 @@ export const PAGINAS_HUB: PaginaSeo[] = [
       {
         titulo: 'Antes de nada: nos cuentas tu mudanza',
         parrafos: [
-          'Todo empieza con un formulario de cinco pasos que puedes abrir desde cualquier página. Primero nos dices qué servicio necesitas; luego, el recorrido; después, el tipo de vivienda, las plantas, el ascensor y la fecha; a continuación, cualquier detalle importante, y por último, tus datos para que podamos contactarte.',
+          'Todo empieza con un formulario de tres pasos que puedes abrir desde cualquier página. Primero nos dices qué necesitas mover y su tamaño aproximado; luego, el recorrido y si hay ascensor, y por último, la fecha y tus datos para que podamos contactarte. Si quieres, puedes añadir detalles como el embalaje o el montaje de muebles.',
           'No tienes que ser un experto ni tener resuelto cada detalle. Si te falta un dato, cuéntanos lo que sepas y lo concretamos más tarde. Enviar la solicitud no te compromete, y tus datos solo se utilizan para gestionar el presupuesto.',
         ],
       },
@@ -500,7 +500,7 @@ export const PAGINAS_HUB: PaginaSeo[] = [
       {
         pregunta: '¿Cuánto tiempo se tarda en rellenar el formulario?',
         respuesta:
-          'Son cinco pasos rápidos. Solo tienes que tener a mano las dos direcciones, las plantas, el tamaño aproximado de la vivienda y la fecha que te interesa.',
+          'Son tres pasos rápidos. Solo tienes que tener a mano las dos direcciones, las plantas, el tamaño aproximado de la vivienda y la fecha que te interesa.',
       },
       {
         pregunta: '¿Cuándo recibiré respuesta?',

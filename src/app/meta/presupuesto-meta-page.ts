@@ -42,7 +42,7 @@ const OPCIONES: readonly OpcionMeta[] = [
     <section class="pm">
       <p class="pm-etiqueta">Mudanzas en Madrid · Presupuesto gratis</p>
       <h1>Tu mudanza con <span>precio cerrado</span>, sin sorpresas</h1>
-      <p class="pm-sub">Responde 5 preguntas rápidas y te enviamos el presupuesto por WhatsApp.</p>
+      <p class="pm-sub">Tres pasos rápidos y te enviamos el presupuesto por WhatsApp.</p>
 
       <h2 class="pm-pregunta">¿Qué necesitas mover?</h2>
       <div class="pm-opciones">
@@ -213,7 +213,7 @@ export class PresupuestoMetaPage {
     inject(SeoService).update({
       title: 'Presupuesto de mudanza gratis en Madrid | Mudanzas360',
       description:
-        'Pide tu presupuesto de mudanza en Madrid: 5 preguntas rápidas y te lo enviamos por WhatsApp. Precio cerrado por escrito, gratis y sin compromiso.',
+        'Pide tu presupuesto de mudanza en Madrid: tres pasos rápidos y te lo enviamos por WhatsApp. Precio cerrado por escrito, gratis y sin compromiso.',
       path: '/presupuesto',
       noindex: true,
     });

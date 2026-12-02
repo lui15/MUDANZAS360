@@ -83,4 +83,4 @@ export interface PaginaSeo {
 }
 
 export const COMO_PEDIR_TEXTO =
-  'Rellena el formulario de cinco pasos con el recorrido, el tamaño de la mudanza y la fecha. Revisamos la información y nos ponemos en contacto contigo para preparar la propuesta. Enviar la solicitud no te compromete a nada.';
+  'Rellena el formulario de tres pasos con el tamaño de la mudanza, el recorrido y la fecha. Revisamos la información y nos ponemos en contacto contigo para preparar la propuesta. Enviar la solicitud no te compromete a nada.';
