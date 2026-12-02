@@ -18,7 +18,9 @@ export const CLAVE_ESTADO = 'm360-presupuesto';
 export const CLAVE_ABIERTO = 'm360-presupuesto-abierto';
 const CLAVE_UTM = 'm360-utm';
 
-export type Utm = Partial<Record<'utm_source' | 'utm_medium' | 'utm_campaign', string>>;
+export type Utm = Partial<
+  Record<'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_content' | 'utm_term', string>
+>;
 
 /** sessionStorage puede fallar (modo privado, bloqueos): nunca rompe la página. */
 export const almacen = {
@@ -95,7 +97,13 @@ export class PresupuestoService {
   private guardarUtm(): void {
     const params = new URLSearchParams(location.search);
     const utm: Utm = {};
-    for (const clave of ['utm_source', 'utm_medium', 'utm_campaign'] as const) {
+    for (const clave of [
+      'utm_source',
+      'utm_medium',
+      'utm_campaign',
+      'utm_content',
+      'utm_term',
+    ] as const) {
       const valor = params.get(clave);
       if (valor) utm[clave] = valor.slice(0, 120);
     }

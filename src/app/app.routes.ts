@@ -9,6 +9,13 @@ const rutaCalculadora: Route = {
   loadComponent: () => import('./calculadora/calculadora-page').then((m) => m.CalculadoraPage),
 };
 
+/** Página de llegada de los anuncios de Meta (noindex, fuera del sitemap). */
+const rutaPresupuestoMeta: Route = {
+  path: 'presupuesto',
+  pathMatch: 'full',
+  loadComponent: () => import('./meta/presupuesto-meta-page').then((m) => m.PresupuestoMetaPage),
+};
+
 const rutaOpiniones: Route = {
   path: 'opiniones',
   pathMatch: 'full',
@@ -42,6 +49,7 @@ export const routes: Routes = [
   ...rutasLanding,
   rutaCalculadora,
   rutaOpiniones,
+  rutaPresupuestoMeta,
   ...rutasLegales,
   {
     path: '404',

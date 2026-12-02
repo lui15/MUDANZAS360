@@ -13,6 +13,8 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
     getPrerenderParams: async () => PAGINAS_LOCALES.map((p) => ({ servicio: p.servicio, zona: p.zona })),
   },
+  // Llegada de los anuncios de Meta.
+  { path: 'presupuesto', renderMode: RenderMode.Prerender },
   // Página 404 estática: el .htaccess la sirve para cualquier dirección que no exista.
   { path: '404', renderMode: RenderMode.Prerender },
   // Sin servidor Node: lo que no está prerenderizado lo resuelve el navegador.
