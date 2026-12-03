@@ -50,8 +50,8 @@
             <span class="fp-hecho-icono"><app-icono nombre="check" /></span>
             <h2 id="fp-titulo" tabindex="-1">¡Gracias, {{ primerNombre() }}!</h2>
             <p>
-              Te escribimos por WhatsApp al <strong>{{ telefonoFinal() }}</strong> con tu
-              presupuesto.
+              Hemos recibido tu solicitud. Te contactaremos por
+              <strong>{{ textoContacto() }}</strong> con tu presupuesto.
             </p>
             <dl class="fp-resumen">
               @for (l of resumen(); track l[0]) {
@@ -274,27 +274,85 @@
                   <p class="fp-error" id="fp-err-nombre">{{ e }}</p>
                 }
 
-                <label class="fp-etiqueta" for="fp-telefono">Tu WhatsApp</label>
-                <div class="fp-telefono" [class.fp-invalido]="!!error('telefono')">
-                  <span aria-hidden="true">+34</span>
-                  <input
-                    id="fp-telefono"
-                    class="fp-campo"
-                    type="tel"
-                    inputmode="tel"
-                    autocomplete="tel"
-                    enterkeyhint="send"
-                    placeholder="600 000 000"
-                    [value]="estado().telefono"
-                    [attr.aria-invalid]="!!error('telefono')"
-                    [attr.aria-describedby]="error('telefono') ? 'fp-err-telefono' : null"
-                    (input)="poner('telefono', texto($event))"
-                    (blur)="tocar('telefono')"
-                  />
+                <p class="fp-etiqueta" id="fp-et-contacto">¿Cómo prefieres que te contactemos?</p>
+                <p class="fp-ayuda">Marca una, varias o todas.</p>
+                <div
+                  class="fp-checks"
+                  role="group"
+                  aria-labelledby="fp-et-contacto"
+                  [class.fp-grupo-error]="error('contacto')"
+                >
+                  @for (c of contactoOpciones; track c.id) {
+                    <label class="fp-check" [class.fp-elegida]="estado().contacto.includes(c.id)">
+                      <input
+                        type="checkbox"
+                        [checked]="estado().contacto.includes(c.id)"
+                        (change)="alternarContacto(c.id)"
+                      />
+                      <i aria-hidden="true"></i>
+                      <span>{{ c.nombre }}</span>
+                    </label>
+                  }
                 </div>
-                @if (error('telefono'); as e) {
-                  <p class="fp-error" id="fp-err-telefono">{{ e }}</p>
+                @if (error('contacto'); as e) {
+                  <p class="fp-error">{{ e }}</p>
                 }
+
+                @if (pideTelefono()) {
+                  <label class="fp-etiqueta" for="fp-telefono">Tu teléfono</label>
+                  <div class="fp-telefono" [class.fp-invalido]="!!error('telefono')">
+                    <span aria-hidden="true">+34</span>
+                    <input
+                      id="fp-telefono"
+                      class="fp-campo"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      enterkeyhint="next"
+                      placeholder="600 000 000"
+                      [value]="estado().telefono"
+                      [attr.aria-invalid]="!!error('telefono')"
+                      [attr.aria-describedby]="error('telefono') ? 'fp-err-telefono' : null"
+                      (input)="poner('telefono', texto($event))"
+                      (blur)="tocar('telefono')"
+                    />
+                  </div>
+                  @if (error('telefono'); as e) {
+                    <p class="fp-error" id="fp-err-telefono">{{ e }}</p>
+                  }
+                }
+
+                @if (pideCorreo()) {
+                  <label class="fp-etiqueta" for="fp-email">Tu correo</label>
+                  <input
+                    id="fp-email"
+                    class="fp-campo"
+                    type="email"
+                    inputmode="email"
+                    autocomplete="email"
+                    placeholder="nombre@correo.com"
+                    [value]="estado().email"
+                    [attr.aria-invalid]="!!error('email')"
+                    [attr.aria-describedby]="error('email') ? 'fp-err-email' : null"
+                    (input)="poner('email', texto($event))"
+                    (blur)="tocar('email')"
+                  />
+                  @if (error('email'); as e) {
+                    <p class="fp-error" id="fp-err-email">{{ e }}</p>
+                  }
+                }
+
+                <label class="fp-etiqueta" for="fp-notas"
+                  >Descripción <small>(opcional)</small></label
+                >
+                <textarea
+                  id="fp-notas"
+                  class="fp-campo"
+                  rows="3"
+                  placeholder="Cuéntanos lo que quieras: un piano, objetos frágiles, acceso complicado…"
+                  [value]="estado().notas"
+                  (input)="poner('notas', texto($event))"
+                ></textarea>
 
                 <button
                   type="button"
@@ -303,7 +361,7 @@
                   [attr.aria-expanded]="detallesAbiertos()"
                   (click)="detallesAbiertos.set(!detallesAbiertos())"
                 >
-                  {{ detallesAbiertos() ? '−' : '+' }} Añadir detalles <small>(opcional)</small>
+                  {{ detallesAbiertos() ? '−' : '+' }} Servicios extra <small>(opcional)</small>
                 </button>
                 @if (detallesAbiertos()) {
                   <div id="fp-detalles" class="fp-detalles">
@@ -321,33 +379,6 @@
                         </button>
                       }
                     </div>
-
-                    <label class="fp-etiqueta" for="fp-email">Correo</label>
-                    <input
-                      id="fp-email"
-                      class="fp-campo"
-                      type="email"
-                      inputmode="email"
-                      autocomplete="email"
-                      [value]="estado().email"
-                      [attr.aria-invalid]="!!error('email')"
-                      [attr.aria-describedby]="error('email') ? 'fp-err-email' : null"
-                      (input)="poner('email', texto($event))"
-                      (blur)="tocar('email')"
-                    />
-                    @if (error('email'); as e) {
-                      <p class="fp-error" id="fp-err-email">{{ e }}</p>
-                    }
-
-                    <label class="fp-etiqueta" for="fp-notas">Algo más que debamos saber</label>
-                    <textarea
-                      id="fp-notas"
-                      class="fp-campo"
-                      rows="3"
-                      placeholder="Un piano, objetos frágiles, acceso complicado…"
-                      [value]="estado().notas"
-                      (input)="poner('notas', texto($event))"
-                    ></textarea>
                   </div>
                 }
 
@@ -364,28 +395,8 @@
           @if (errorEnvio()) {
             <div class="fp-fallo" role="alert">
               <strong>No hemos podido enviarla.</strong>
-              <p>Envíala por WhatsApp con un toque: el mensaje ya lleva todos tus datos.</p>
-              <a
-                class="fp-boton fp-boton-wa"
-                [href]="enlaceWhatsApp()"
-                target="_blank"
-                rel="noopener"
-                (click)="abrirWhatsApp('formulario_error')"
-              >
-                <app-icono nombre="whatsapp" /> Enviar por WhatsApp
-              </a>
+              <p>Revisa tu conexión y pulsa «Enviar solicitud» otra vez. No se pierde nada.</p>
             </div>
-          } @else {
-            <p class="fp-alternativa">
-              ¿Prefieres escribirnos?
-              <a
-                [href]="enlaceWhatsApp()"
-                target="_blank"
-                rel="noopener"
-                (click)="abrirWhatsApp('formulario')"
-                >Abrir WhatsApp</a
-              >
-            </p>
           }
         }
       </div>
@@ -394,22 +405,13 @@
       @if (enviado() || paso() > 0) {
       <footer class="fp-pie">
         @if (enviado()) {
-          <a
-            class="fp-boton fp-boton-wa"
-            [href]="enlaceWhatsApp()"
-            target="_blank"
-            rel="noopener"
-            (click)="abrirWhatsApp('formulario_exito')"
-          >
-            <app-icono nombre="whatsapp" /> Abrir WhatsApp ya
-          </a>
-          <button type="button" class="fp-boton-texto" (click)="cerrar()">Cerrar</button>
+          <button type="button" class="fp-boton" (click)="cerrar()">Cerrar</button>
         } @else {
           <button type="button" class="fp-boton" [disabled]="enviando()" (click)="avanzar()">
             @if (enviando()) {
               <span class="fp-girando" aria-hidden="true"></span> Enviando…
             } @else if (paso() === ultimoPaso) {
-              <app-icono nombre="whatsapp" /> Recibir presupuesto por WhatsApp
+              Enviar solicitud
             } @else {
               Continuar
             }

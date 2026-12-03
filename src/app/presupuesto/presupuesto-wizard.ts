@@ -15,12 +15,13 @@ import {
 import { AnaliticaService } from '../compartido/analitica.service';
 import { Icono, IconoId } from '../compartido/iconos';
 import { PASOS_PRESUPUESTO, SERVICIOS_FORMULARIO, Servicio } from '../datos/catalogo-servicios';
-import { enlaceWhatsApp } from '../datos/contacto';
 import { normalizar } from '../datos/precios';
 import {
   ACCESOS_FORM,
   Ascensor,
+  CONTACTO_FORM,
   CUANDO_FORM,
+  Contacto,
   Cuando,
   DatosPrevios,
   EXTRAS_FORM,
@@ -34,14 +35,15 @@ import {
   errorTelefono,
   estadoVacio,
   lineasResumen,
-  mensajeWhatsApp,
   nombreTamano,
   opcionesTamano,
+  pideTelefono,
   pideDestino,
   precioOrientativo,
   preguntaPlanta,
   telefonoVisible,
   textoAcceso,
+  textoContacto,
   textoCuando,
 } from './modelo';
 
@@ -82,6 +84,7 @@ type Campo =
   | 'cuando'
   | 'fecha'
   | 'nombre'
+  | 'contacto'
   | 'telefono'
   | 'email';
 
@@ -89,7 +92,7 @@ type Campo =
 const CAMPOS_PASO: Campo[][] = [
   ['servicio', 'tamano'],
   ['origen', 'accesoOrigen', 'plantaOrigen', 'destino', 'accesoDestino', 'plantaDestino'],
-  ['cuando', 'fecha', 'nombre', 'telefono', 'email'],
+  ['cuando', 'fecha', 'nombre', 'contacto', 'telefono', 'email'],
 ];
 
 const ULTIMO_PASO = CAMPOS_PASO.length - 1;
@@ -140,6 +143,7 @@ export class PresupuestoWizard implements OnDestroy {
   readonly cuandoOpciones = CUANDO_FORM;
   readonly ultimoPaso = ULTIMO_PASO;
   readonly extrasOpciones = EXTRAS_FORM;
+  readonly contactoOpciones = CONTACTO_FORM;
   readonly fechaMinima = hoyISO();
 
   readonly abierto = signal(false);
@@ -154,7 +158,7 @@ export class PresupuestoWizard implements OnDestroy {
   readonly sugerenciasDe = signal<'origen' | 'destino' | null>(null);
   /** Paso 1: vuelve a mostrar las tarjetas de servicio aunque ya haya uno elegido. */
   readonly cambiandoServicio = signal(false);
-  /** Paso 3: «Añadir detalles» (correo, notas y extras) desplegado. */
+  /** Paso 3: «Servicios extra» desplegado. */
   readonly detallesAbiertos = signal(false);
 
   readonly pasoInfo = computed(() => this.pasos[this.paso()]);
@@ -187,14 +191,9 @@ export class PresupuestoWizard implements OnDestroy {
   /** Icono de cada tarjeta de servicio, ya con su tipo para la plantilla. */
   readonly icono = (id: IconoId): IconoId => id;
   readonly resumen = computed(() => lineasResumen(this.estado()));
-  readonly enlaceWhatsApp = computed(() =>
-    enlaceWhatsApp(
-      mensajeWhatsApp(
-        this.estado(),
-        this.paso() === ULTIMO_PASO || this.enviado() || this.errorEnvio(),
-      ),
-    ),
-  );
+  readonly pideTelefono = computed(() => pideTelefono(this.estado().contacto));
+  readonly pideCorreo = computed(() => this.estado().contacto.includes('correo'));
+  readonly textoContacto = computed(() => textoContacto(this.estado().contacto).toLowerCase().replace('whatsapp', 'WhatsApp'));
   readonly errores = computed(() => this.calcularErrores(this.estado()));
   readonly telefonoFinal = computed(() => telefonoVisible(this.estado().telefono));
   readonly primerNombre = computed(() => this.estado().nombre.trim().split(/\s+/)[0] ?? '');
@@ -354,6 +353,13 @@ export class PresupuestoWizard implements OnDestroy {
     }
   }
 
+  /** Checks de contacto: se puede marcar uno, varios o todos. */
+  alternarContacto(id: Contacto): void {
+    const c = this.estado().contacto;
+    this.poner('contacto', c.includes(id) ? c.filter((x) => x !== id) : [...c, id]);
+    this.tocar('contacto');
+  }
+
   alternarExtra(id: ExtraForm): void {
     const extras = this.estado().extras;
     this.poner('extras', extras.includes(id) ? extras.filter((x) => x !== id) : [...extras, id]);
@@ -466,9 +472,13 @@ export class PresupuestoWizard implements OnDestroy {
       else if (e.fecha < this.fechaMinima) err.fecha = 'La fecha ya ha pasado: elige otra.';
     }
     if (!e.nombre.trim()) err.nombre = 'Escribe tu nombre.';
-    const tel = errorTelefono(e.telefono);
-    if (tel) err.telefono = tel;
-    const email = errorEmail(e.email);
+    if (!e.contacto.length) err.contacto = 'Elige al menos una forma de contactarte.';
+    // El teléfono solo se pide para WhatsApp o llamada; el correo, solo si marca «Correo».
+    if (pideTelefono(e.contacto)) {
+      const tel = errorTelefono(e.telefono);
+      if (tel) err.telefono = tel;
+    }
+    const email = errorEmail(e.email, e.contacto.includes('correo'));
     if (email) err.email = email;
     return err;
   }
@@ -486,7 +496,7 @@ export class PresupuestoWizard implements OnDestroy {
     return {
       source: FUENTE_CENTRAL,
       name: e.nombre.trim(),
-      phone: telefonoVisible(e.telefono),
+      phone: pideTelefono(e.contacto) ? telefonoVisible(e.telefono) : '',
       email: e.email.trim() || null,
       service: e.servicio,
       description: descripcion || null,
@@ -506,6 +516,8 @@ export class PresupuestoWizard implements OnDestroy {
         fecha: e.cuando === 'fecha' ? e.fecha : null,
         extras: e.extras.map((x) => EXTRAS_FORM.find((o) => o.id === x)?.nombre ?? x),
         notas: e.notas.trim() || null,
+        contacto: textoContacto(e.contacto),
+        contactoPor: e.contacto,
         // Solo para el panel: el cliente no ve ningún precio en el formulario.
         precioOrientativo: precio?.texto ?? null,
         paginaOrigen: location.href.split('#')[0],
@@ -574,16 +586,13 @@ export class PresupuestoWizard implements OnDestroy {
       console.error('No se pudo guardar la solicitud en la Central', error);
       this.errorEnvio.set(true);
       setTimeout(
-        () => this.host.querySelector<HTMLElement>('.fp-fallo a')?.focus({ preventScroll: false }),
+        () =>
+          this.host.querySelector<HTMLElement>('.fp-fallo')?.scrollIntoView({ block: 'center' }),
         30,
       );
     } finally {
       this.enviando.set(false);
     }
-  }
-
-  abrirWhatsApp(ubicacion: string): void {
-    this.analitica.evento('click_whatsapp', { ubicacion });
   }
 
   empezarDeNuevo(enfocar = true): void {

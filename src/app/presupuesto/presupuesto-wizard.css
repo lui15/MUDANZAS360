@@ -812,3 +812,82 @@ textarea.fp-campo {
   font-size: 13.5px;
   white-space: nowrap;
 }
+
+/* Checks de contacto (uno, varios o todos) */
+.fp-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.fp-check {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 8px 4px;
+  border: 1.5px solid #d6e2f0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fp-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.fp-check i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #b9c9dc;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.fp-check.fp-elegida {
+  border-color: var(--blue-deep);
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1px var(--blue-deep);
+}
+
+.fp-check.fp-elegida i {
+  border-color: var(--blue-deep);
+  background: var(--blue-deep);
+}
+
+.fp-check.fp-elegida i::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.fp-check:has(input:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.fp-grupo-error .fp-check {
+  border-color: #e7a2a2;
+}
+
+.fp-etiqueta small {
+  color: var(--muted);
+  font-weight: 500;
+}

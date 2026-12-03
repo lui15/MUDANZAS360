@@ -28,6 +28,8 @@ type AscensorAntiguo = 'no' | 'pequeno' | 'grande' | 'no-aplica';
 type TipoAntiguo = 'piso' | 'casa' | 'local' | 'trastero' | '';
 export type Cuando = 'pronto' | 'semana' | 'mes' | 'fecha' | '';
 export type ExtraForm = 'embalaje' | 'montaje' | 'guardamuebles';
+/** Cómo quiere que le contactemos: puede marcar una, varias o todas. */
+export type Contacto = 'whatsapp' | 'llamada' | 'correo';
 
 export interface EstadoPresupuesto {
   servicio: Servicio | '';
@@ -42,6 +44,7 @@ export interface EstadoPresupuesto {
   fecha: string;
   extras: ExtraForm[];
   nombre: string;
+  contacto: Contacto[];
   /** Solo las cifras nacionales, sin el prefijo +34. */
   telefono: string;
   email: string;
@@ -72,6 +75,7 @@ export const estadoVacio = (): EstadoPresupuesto => ({
   fecha: '',
   extras: [],
   nombre: '',
+  contacto: [],
   telefono: '',
   email: '',
   notas: '',
@@ -293,6 +297,25 @@ export const EXTRAS_FORM: readonly { id: ExtraForm; nombre: string }[] = [
   { id: 'guardamuebles', nombre: 'Guardamuebles' },
 ];
 
+export const CONTACTO_FORM: readonly { id: Contacto; nombre: string }[] = [
+  { id: 'whatsapp', nombre: 'WhatsApp' },
+  { id: 'llamada', nombre: 'Llamada' },
+  { id: 'correo', nombre: 'Correo' },
+];
+
+/** «WhatsApp y llamada» · «WhatsApp, llamada y correo». */
+export function textoContacto(contacto: readonly Contacto[]): string {
+  const nombres = CONTACTO_FORM.filter((c) => contacto.includes(c.id)).map((c, i) =>
+    i === 0 ? c.nombre : c.nombre === 'WhatsApp' ? c.nombre : c.nombre.toLowerCase(),
+  );
+  return nombres.length > 1
+    ? `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`
+    : (nombres[0] ?? '');
+}
+
+/** Teléfono solo si quiere WhatsApp o llamada. */
+export const pideTelefono = (c: readonly Contacto[]) => c.includes('whatsapp') || c.includes('llamada');
+
 /* ----------------------------- Validación ----------------------------- */
 
 /** Cifras de un teléfono español sin prefijo. Acepta que peguen «+34» o «0034». */
@@ -314,8 +337,9 @@ export const telefonoVisible = (texto: string): string => {
   return `+34 ${c.slice(0, 3)} ${c.slice(3, 6)} ${c.slice(6)}`.trim();
 };
 
-export function errorEmail(texto: string): string {
+export function errorEmail(texto: string, obligatorio = false): string {
   const t = texto.trim();
+  if (!t && obligatorio) return 'Escribe tu correo para poder enviarte el presupuesto.';
   return !t || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? '' : 'Revisa el correo: parece incompleto.';
 }
 
@@ -339,8 +363,7 @@ export const textoExtras = (extras: readonly ExtraForm[]): string =>
   extras.map((x) => EXTRAS_FORM.find((e) => e.id === x)?.nombre ?? x).join(', ');
 
 /**
- * Líneas «Etiqueta: valor» con todo lo rellenado (vacías fuera). Sin precio: el cliente lo ve en
- * la pantalla de éxito y en el mensaje de WhatsApp. Una línea por dirección.
+ * Líneas «Etiqueta: valor» con todo lo rellenado (vacías fuera). Sin precio: el cliente no lo ve. Una línea por dirección.
  */
 export function lineasResumen(e: EstadoPresupuesto): [string, string][] {
   const origen = textoLugar(e.origen, e.accesoOrigen, e.plantaOrigen);
@@ -352,20 +375,8 @@ export function lineasResumen(e: EstadoPresupuesto): [string, string][] {
     ['Destino', destino],
     ['Cuándo', textoCuando(e)],
     ['Extras', textoExtras(e.extras)],
-    ['Notas', e.notas.trim()],
+    ['Descripción', e.notas.trim()],
+    ['Contactar por', textoContacto(e.contacto)],
   ];
   return lineas.filter(([, v]) => !!v);
-}
-
-/** Mensaje de WhatsApp con lo que haya rellenado hasta ahora. */
-export function mensajeWhatsApp(e: EstadoPresupuesto, completo = false): string {
-  const lineas = lineasResumen(e).map(([k, v]) => `${k}: ${v}`);
-  const contacto = completo
-    ? [
-        e.nombre.trim() ? `Nombre: ${e.nombre.trim()}` : '',
-        cifrasTelefono(e.telefono) ? `Teléfono: ${telefonoVisible(e.telefono)}` : '',
-        e.email.trim() ? `Correo: ${e.email.trim()}` : '',
-      ].filter(Boolean)
-    : [];
-  return ['Hola, quiero pedir presupuesto para una mudanza.', ...(lineas.length ? ['', ...lineas] : []), ...(contacto.length ? ['', ...contacto] : [])].join('\n');
 }

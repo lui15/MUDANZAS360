@@ -21,7 +21,7 @@ export interface PasoPresupuesto {
 export const PASOS_PRESUPUESTO: readonly PasoPresupuesto[] = [
   { numero: '01', id: 'servicio', titulo: '¿Qué necesitas mover?', subtitulo: 'El servicio y el tamaño aproximado' },
   { numero: '02', id: 'recorrido', titulo: '¿De dónde a dónde?', subtitulo: 'Municipio o barrio, y si hay ascensor' },
-  { numero: '03', id: 'contacto', titulo: '¿Cuándo y a quién escribimos?', subtitulo: 'Te enviamos el presupuesto por WhatsApp' },
+  { numero: '03', id: 'contacto', titulo: '¿Cuándo y cómo te contactamos?', subtitulo: 'Por WhatsApp, llamada o correo, como prefieras' },
 ];
 
 export const SERVICIOS_FORMULARIO: readonly {

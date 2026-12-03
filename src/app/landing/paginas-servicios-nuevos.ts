@@ -172,7 +172,7 @@ export const PAGINAS_SERVICIOS_NUEVOS: PaginaSeo[] = [
       {
         titulo: 'Pide tu presupuesto',
         parrafos: [
-          'Indica en el formulario «Estudio o 1 habitación» o «Habitación / pocos objetos» y escribe en los detalles qué muebles hay. Te respondemos por WhatsApp con una propuesta para tu caso.',
+          'Indica en el formulario «Estudio o 1 habitación» o «Habitación / pocos objetos» y escribe en la descripción qué muebles hay. Te respondemos como prefieras con una propuesta para tu caso.',
           'Si quieres una referencia antes, la calculadora de mudanza te da el volumen aproximado según el tipo de vivienda.',
         ],
       },
