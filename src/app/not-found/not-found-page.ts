@@ -40,7 +40,7 @@ import { SeoService } from '../seo.service';
       margin: 0;
       font-size: 4rem;
       font-weight: 800;
-      color: #0789e8;
+      color: #ff7a00;
     }
     h1 {
       margin: 0;
@@ -55,7 +55,9 @@ import { SeoService } from '../seo.service';
       margin-top: 12px;
       padding: 12px 22px;
       border-radius: 999px;
-      background: #0789e8;
+      background: #ff7a00;
+      color: #0a1a33;
+      border-radius: 9999px;
       color: #fff;
       font-weight: 700;
       text-decoration: none;

@@ -1,210 +1,451 @@
-<!-- HERO -->
-<section class="hero" id="inicio">
-  <div class="page-container hero-grid">
-    <div class="hero-copy">
-      <span class="hero-kicker rise" style="--i: 0">Madrid y mudanzas nacionales</span>
+<!-- ======= SPRITE DE ICONOS (Lucide, trazo 1.5) ======= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
 
-      <h1 class="rise" style="--i: 1">Mudanzas en Madrid desde {{ desde }} €, <em>con precio cerrado por escrito</em></h1>
+<div class="m360-v2">
+  <!-- ======= HERO ======= -->
+  <section class="hero" id="inicio">
+    <div class="hero-card" (mousemove)="moverHero($event)" (mouseleave)="resetHero()">
+      <div class="hero-bg">
+        <img
+          src="/images/furgoneta-calle.webp"
+          alt="Camión de mudanzas circulando por una avenida de Madrid al anochecer"
+          fetchpriority="high"
+          [style.transform]="'scale(1.04) translate3d(' + (parallaxX() * -0.4) + 'px,' + (parallaxY() * -0.4) + 'px,0)'"
+        />
+      </div>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-watermark" aria-hidden="true">Mudanzas360</div>
 
-      <p class="hero-sub rise" style="--i: 2">
-        Y también nos ocupamos de tus
-        <span class="slot" aria-hidden="true">
-          @for (e of extras; track e; let i = $index) {
-            <span [class.on]="i === extra()">{{ e }}</span>
-          }
-        </span>
-        <span class="sr-only">portes, embalaje, montaje de muebles y guardamuebles</span>
-      </p>
-
-      <p class="hero-description rise" style="--i: 3">
-        Pisos, oficinas, portes y guardamuebles en Madrid y su área metropolitana, y mudanzas a
-        toda España. Te responde por WhatsApp una sola persona, de la solicitud al último mueble.
-      </p>
-
-      <div class="hero-actions rise" style="--i: 4">
-        <button type="button" class="button button-primary" (click)="abrir()">Pedir presupuesto <span>↗</span></button>
-        <a class="button hero-boton-claro" appWhatsapp="hero">WhatsApp</a>
+      <!-- Puntos de anotación espacial sobre el camión (estilo 2026) -->
+      <div class="callout c1" aria-hidden="true">
+        <span class="c-dot"></span>
+        <span class="c-line"></span>
+        <span class="c-tag">Flota propia · Madrid</span>
       </div>
 
-      <ul class="hero-checks rise" style="--i: 5">
-        <li>Precio cerrado por escrito</li>
-        <li>Un solo interlocutor</li>
-        <li>Sin compromiso</li>
-      </ul>
-    </div>
-
-    <app-mudanza-scene class="rise" style="--i: 2" />
-  </div>
-</section>
-
-<!-- ASÍ TRABAJAMOS: justo después del bloque principal -->
-<app-asi-trabajamos [claro]="true" />
-
-<!-- OPINIONES -->
-<app-opiniones [opiniones]="opinionesPortada" [carrusel]="true" [compacta]="true" />
-
-<!-- SERVICIOS -->
-<section class="section services-section" id="servicios">
-  <div class="page-container">
-    <div appReveal appReveal class="section-heading reveal">
-      <div>
-        <div class="eyebrow"><span class="eyebrow-dot"></span> QUÉ PODEMOS HACER POR TI</div>
-        <h2>Todo lo que necesitas.<br /><span>En un solo equipo.</span></h2>
-      </div>
-      <p>
-        Desde trasladar una vivienda completa hasta llevar ese mueble que no cabe en el coche.
-        Cuéntanos qué necesitas y encontraremos la mejor solución.
-      </p>
-    </div>
-
-    <div class="services-grid">
-      @for (s of servicios; track s.ruta; let i = $index) {
-        <app-tarjeta-servicio [servicio]="s" [indice]="i" />
-      }
-    </div>
-  </div>
-</section>
-
-<app-proceso-pasos />
-
-<!-- BANNER -->
-<section class="wide-banner" id="nosotros">
-  <div appFondoDiferido class="wide-banner-image"></div>
-  <div class="wide-banner-shade"></div>
-  <div appReveal class="page-container wide-banner-content reveal">
-    <div class="eyebrow light"><span class="eyebrow-dot"></span> MUDANZAS360</div>
-    <h2>No movemos solo cosas.<br /><span>Movemos tu tranquilidad.</span></h2>
-    <p>
-      Cada mudanza es diferente. Por eso escuchamos lo que necesitas, estudiamos tu traslado y te
-      respondemos con una propuesta adaptada a tu caso.
-    </p>
-    <a class="button button-primary" href="#presupuesto" (click)="abrir($event)"
-      >Cuéntanos tu mudanza <span>↗</span></a
-    >
-  </div>
-</section>
-
-<app-garantias />
-
-<app-cifras />
-
-<!-- PRESUPUESTO -->
-<section class="calc-bloque" aria-labelledby="titulo-calculadora">
-  <div class="page-container calc-bloque-inner">
-    <div>
-      <h2 id="titulo-calculadora">¿Cuánto costaría tu mudanza?</h2>
-      <p>Cuéntanos tu mudanza en tres pasos y te enviamos el precio cerrado por escrito. Sin compromiso.</p>
-    </div>
-    <button type="button" class="button button-primary" (click)="abrir()">Pedir presupuesto <span>↗</span></button>
-  </div>
-</section>
-
-<!-- RUTAS Y ZONAS -->
-<section class="enlaces-section" aria-labelledby="titulo-rutas">
-  <div class="page-container">
-    <h2 id="titulo-rutas">Rutas más solicitadas</h2>
-    <ul class="enlaces-rejilla">
-      @for (e of rutas; track e.ruta) {
-        <li>
-          <a [routerLink]="e.ruta">
-            <img [ngSrc]="e.foto.tarjeta" [width]="e.foto.anchoTarjeta" [height]="e.foto.altoTarjeta" [alt]="e.foto.alt" />
-            <strong>{{ e.titulo }}</strong>
-            <small>{{ e.texto }}</small>
-          </a>
-        </li>
-      }
-    </ul>
-
-    <h2 class="enlaces-segundo">Zonas donde trabajamos</h2>
-    <ul class="enlaces-rejilla">
-      @for (e of zonas; track e.ruta) {
-        <li>
-          <a [routerLink]="e.ruta">
-            <img [ngSrc]="e.foto.tarjeta" [width]="e.foto.anchoTarjeta" [height]="e.foto.altoTarjeta" [alt]="e.foto.alt" />
-            <strong>{{ e.titulo }}</strong>
-            <small>{{ e.texto }}</small>
-          </a>
-        </li>
-      }
-    </ul>
-  </div>
-</section>
-
-
-<app-faq-acordeon
-  eyebrow="¿TIENES DUDAS?"
-  linea="Te lo ponemos"
-  resaltado="fácil."
-  texto="Si necesitas aclarar algún detalle antes de solicitar tu presupuesto, aquí tienes algunas respuestas."
-  [faqs]="pagina.faqs"
-/>
-
-<!-- ÍNDICES DE LA WEB -->
-<section class="hubs-section" aria-labelledby="titulo-hubs">
-  <div class="page-container">
-    <h2 id="titulo-hubs">Más información para preparar tu mudanza</h2>
-    <ul>
-      @for (hub of hubs; track hub.ruta) {
-        <li>
-          <a [routerLink]="hub.ruta">
-            <strong>{{ hub.titulo }}</strong>
-            <small>{{ hub.texto }}</small>
-          </a>
-        </li>
-      }
-    </ul>
-  </div>
-</section>
-
-<!-- PRESUPUESTO (el formulario se abre en una ventana a pantalla completa) -->
-<section class="quote-section" id="presupuesto">
-  <div class="quote-decoration quote-decoration-one"></div>
-  <div class="quote-decoration quote-decoration-two"></div>
-  <div class="page-container quote-layout">
-    <div appReveal class="quote-intro reveal">
-      <div class="eyebrow light"><span class="eyebrow-dot"></span> EMPECEMOS POR AQUÍ</div>
-      <h2>Tu mudanza<br />merece un plan<br /><span>a su medida.</span></h2>
-      <p>
-        Responde unas preguntas rápidas. No te llevará mucho tiempo y nos ayudará a entender lo
-        que necesitas.
-      </p>
-      <div class="quote-note">
-        <span>✳</span>
+      <div class="hero-in">
         <div>
-          <strong>Sin compromiso</strong
-          ><small>Enviar tu solicitud no significa contratar el servicio.</small>
+          <span class="eyebrow dark"><span class="dot"></span>Madrid y toda España</span>
+          <h1 class="h1">
+            Tu mudanza en <span class="outline">Madrid,</span><br />
+            con precio <em>cerrado.</em>
+          </h1>
+          <p class="hero-sub">
+            Pisos, oficinas, portes y guardamuebles. Precio por escrito antes de empezar y un solo interlocutor de principio a fin.
+          </p>
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-accent" (click)="abrir($event)">
+              Pedir presupuesto gratis <span class="knob"><svg class="ico"><use href="#i-arrow"/></svg></span>
+            </button>
+            <a class="btn btn-glass" appWhatsapp="hero">
+              <span class="knob"><svg class="ico"><use href="#i-chat"/></svg></span>Escríbenos por WhatsApp
+            </a>
+          </div>
+          <div class="proof">
+            <span class="proof-g" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            </span>
+            <div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <strong>5,0</strong>
+                <span class="stars" aria-label="5 de 5 estrellas">
+                  <svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg>
+                </span>
+              </div>
+              <small>Nota en Google · Reseñas reales</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="floaters" aria-label="Datos destacados" [style.transform]="'translate3d(' + (parallaxX() * 0.6) + 'px,' + (parallaxY() * 0.6) + 'px,0)'">
+          <span class="status"><i></i>Presupuestos esta semana</span>
+          <div class="glass g1">
+            <div class="k">{{ estimacionActual().etiqueta }}</div>
+            <div class="v">desde <b>{{ estimacionActual().desde }}</b><span class="dim"> €</span></div>
+            <div class="s">{{ estimacionActual().detalle }}</div>
+          </div>
+          <div class="glass g2">
+            <div class="k">Portes</div>
+            <div class="v">desde <b>60</b><span class="dim"> €</span></div>
+            <div class="s">Un mueble, una cama, una lavadora</div>
+          </div>
+          <div class="glass g3">
+            <span class="chk"><svg class="ico"><use href="#i-file"/></svg></span>
+            <div><b>Precio por escrito</b><span>Antes de la mudanza</span></div>
+          </div>
         </div>
       </div>
-      <div class="quote-contact">
-        <span>¿Prefieres hablar directamente?</span>
-        <a appTelefono="presupuesto">Llámanos al {{ telefono }}</a>
-        <a appWhatsapp="presupuesto">Escríbenos por WhatsApp</a>
-      </div>
     </div>
 
-    <div appReveal class="quote-card reveal" style="--d: 0.12s">
-      <span class="form-kicker">PRESUPUESTO PERSONALIZADO</span>
-      <h3 class="quote-card-title">Cuéntanos tu proyecto</h3>
-      <p class="quote-card-text">
-        Lo rellenas en {{ pasos.length }} pasos rápidos y en menos de un minuto nos haces llegar
-        tu solicitud.
-      </p>
+    <!-- Barra solapada interactiva -->
+    <div class="quote" id="presupuesto" role="region" aria-label="Calcula tu presupuesto">
+      <div class="quote-top">
+        <span class="qt-label">Estima tu mudanza al instante:</span>
+        <div class="qt-pills" role="tablist" aria-label="Tipo de traslado">
+          @for (est of estimaciones; track est.id) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="tipoActivo() === est.id"
+              [class.on]="tipoActivo() === est.id"
+              (click)="tipoActivo.set(est.id)"
+            >
+              {{ est.etiqueta }}
+            </button>
+          }
+        </div>
+      </div>
+      <form class="quote-in" (submit)="abrir($event)">
+        <div class="field">
+          <span class="fi"><svg class="ico"><use href="#i-box"/></svg></span>
+          <div class="fw">
+            <label for="q1">Orientativo</label>
+            <div class="q-price">Desde <b>{{ estimacionActual().desde }}</b> <span class="dim">€</span> · <small>{{ estimacionActual().tiempo }}</small></div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="fi"><svg class="ico"><use href="#i-pin"/></svg></span>
+          <div class="fw"><label for="q2">Desde</label><input id="q2" placeholder="Municipio o barrio" autocomplete="address-level2" /></div>
+        </div>
+        <div class="field">
+          <span class="fi"><svg class="ico"><use href="#i-route"/></svg></span>
+          <div class="fw"><label for="q3">Hasta</label><input id="q3" placeholder="Municipio o provincia" /></div>
+        </div>
+        <button class="btn btn-dark" type="submit">
+          Ver mi precio <span class="knob"><svg class="ico"><use href="#i-arrow"/></svg></span>
+        </button>
+      </form>
+    </div>
+  </section>
 
-      <ol class="quote-steps" aria-label="Pasos del presupuesto">
-        @for (paso of pasos; track paso.numero) {
-        <li>
-          <span>{{ paso.numero }}</span>
-          {{ paso.titulo }}
-        </li>
-      }
-      </ol>
-
-      <app-asi-trabajamos-corto />
-
-      <button type="button" class="button button-primary quote-start" (click)="abrir()">
-        Empezar mi presupuesto <span>↗</span>
-      </button>
-      <p class="form-footnote">Tu solicitud no supone ningún compromiso de contratación.</p>
+  <!-- ======= MARQUESINA ======= -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Precio cerrado por escrito</span><i></i>
+      <span>Un solo interlocutor</span><i></i>
+      <span>Mudanzas desde {{ desde }} €</span><i></i>
+      <span>Portes desde 60 €</span><i></i>
+      <span>21 distritos de Madrid</span><i></i>
+      <span>Respuesta hoy por WhatsApp</span><i></i>
+      <span>Precio cerrado por escrito</span><i></i>
+      <span>Un solo interlocutor</span><i></i>
+      <span>Mudanzas desde {{ desde }} €</span><i></i>
+      <span>Portes desde 60 €</span><i></i>
+      <span>21 distritos de Madrid</span><i></i>
+      <span>Respuesta hoy por WhatsApp</span><i></i>
     </div>
   </div>
-</section>
+
+  <!-- ======= CIFRAS ======= -->
+  <section class="stats">
+    <div class="wrap stats-in">
+      <div class="stat rv"><div class="n"><b>{{ desde }}</b><span class="u">€</span></div><p>Precio de partida para mudanzas en Madrid</p></div>
+      <div class="stat rv" style="--i:1"><div class="n"><b>60</b><span class="u">€</span></div><p>Portes de un solo mueble o electrodoméstico</p></div>
+      <div class="stat rv" style="--i:2"><div class="n"><b>21</b></div><p>Distritos de Madrid donde trabajamos a diario</p></div>
+      <div class="stat rv" style="--i:3"><div class="n"><b>5,0</b><span class="u">★</span></div><p>Nota de nuestros clientes en Google</p></div>
+    </div>
+  </section>
+
+  <!-- ======= SERVICIOS · BENTO ======= -->
+  <section class="sec" id="servicios">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow rv"><span class="dot"></span>Servicios</span>
+          <h2 class="h2 rv" style="--i:1">Todo lo que se mueve,<br><em>en un solo equipo.</em></h2>
+        </div>
+        <p class="lead rv" style="--i:2">De un piso entero a ese mueble que no cabe en el coche. Nos cuentas qué necesitas y te damos un precio claro.</p>
+      </div>
+
+      <div class="bento">
+        <a routerLink="/mudanzas-madrid/" class="card photo b-viv rv" (mousemove)="focoTarjeta($event)">
+          <img src="/images/salon-cajas.webp" alt="Salón con cajas de mudanza preparadas" loading="lazy" />
+          <span class="tag">01 · Más pedido</span>
+          <h3 style="font-size:clamp(26px,3vw,38px);letter-spacing:-.03em">Mudanzas de viviendas</h3>
+          <p>Embalamos, desmontamos, transportamos y montamos. Tú solo abres la puerta de tu nueva casa.</p>
+          <div class="chips"><span class="chip">Pisos y estudios</span><span class="chip">Chalets</span><span class="chip">Desde {{ desde }} €</span></div>
+          <span class="plus"><svg class="ico"><use href="#i-plus"/></svg></span>
+        </a>
+
+        <a routerLink="/portes-madrid/" class="card anchor b-por rv" style="--i:1" (mousemove)="focoTarjeta($event)">
+          <span class="dot-tex" aria-hidden="true"></span>
+          <span class="glow" aria-hidden="true"></span>
+          <!-- Cinta 3D estilo glass/naranja -->
+          <svg class="ribbon" viewBox="0 0 260 180" aria-hidden="true">
+            <defs>
+              <linearGradient id="rb1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF7A00" stop-opacity=".75"/>
+                <stop offset="100%" stop-color="#FF7A00" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M-20 140 C 60 20, 150 170, 270 30" fill="none" stroke="url(#rb1)" stroke-width="28" stroke-linecap="round"/>
+            <path d="M10 165 C 90 45, 170 180, 280 55" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10" stroke-linecap="round"/>
+          </svg>
+          <span class="ci"><svg class="ico"><use href="#i-truck"/></svg></span>
+          <h3>Portes y transportes</h3>
+          <p>Un sofá, una cama, una lavadora. Recogida y entrega el mismo día.</p>
+          <span class="plus"><svg class="ico"><use href="#i-plus"/></svg></span>
+          <span class="tag" style="color:rgba(255,255,255,.7)">desde 60 €</span>
+        </a>
+
+        <a routerLink="/montaje-muebles-madrid/" class="card b-mon rv" style="--i:2" (mousemove)="focoTarjeta($event)">
+          <span class="ci"><svg class="ico"><use href="#i-wrench"/></svg></span>
+          <h3>Montaje de muebles</h3>
+          <p>Desmontaje, transporte y montaje para que todo vuelva a su sitio.</p>
+          <span class="plus"><svg class="ico"><use href="#i-plus"/></svg></span>
+        </a>
+
+        <a routerLink="/embalaje-mudanzas-madrid/" class="card b-emb rv" (mousemove)="focoTarjeta($event)">
+          <span class="ci"><svg class="ico"><use href="#i-box"/></svg></span>
+          <h3>Embalaje y protección</h3>
+          <p>Cajas, film y mantas para que nada llegue con un rasguño.</p>
+          <span class="plus"><svg class="ico"><use href="#i-plus"/></svg></span>
+        </a>
+
+        <a routerLink="/guardamuebles-madrid/" class="card photo b-gua rv" style="--i:1" (mousemove)="focoTarjeta($event)">
+          <img src="/images/guardamuebles-pasillo.webp" alt="Pasillo de trasteros de guardamuebles" loading="lazy" />
+          <h3>Guardamuebles</h3>
+          <p>Guarda tus cosas el tiempo que necesites.</p>
+          <span class="plus"><svg class="ico"><use href="#i-plus"/></svg></span>
+        </a>
+
+        <a routerLink="/mudanzas-oficinas-madrid/" class="card b-ofi rv" style="--i:2" (mousemove)="focoTarjeta($event)">
+          <span class="ci"><svg class="ico"><use href="#i-building"/></svg></span>
+          <h3>Mudanzas de oficinas</h3>
+          <p>Planificamos el traslado para que tu equipo vuelva a trabajar cuanto antes.</p>
+          <span class="plus"><svg class="ico"><use href="#i-plus"/></svg></span>
+        </a>
+
+        <a routerLink="/mudanzas-nacionales/" class="card photo b-nac rv" (mousemove)="focoTarjeta($event)">
+          <img src="/images/camion-autovia.webp" alt="Camión de mudanzas en una autovía" loading="lazy" style="object-position:center 60%" />
+          <span class="tag">Nacionales</span>
+          <h3 style="font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em">De Madrid a toda España</h3>
+          <div class="chips"><span class="chip">Barcelona</span><span class="chip">Valencia</span><span class="chip">Sevilla</span><span class="chip">Málaga</span><span class="chip">Alicante</span></div>
+          <span class="plus"><svg class="ico"><use href="#i-plus"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= PROCESO INTERACTIVO ======= -->
+  <section class="sec" id="proceso">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow rv"><span class="dot"></span>Cómo trabajamos</span>
+          <h2 class="h2 rv" style="--i:1">Tu presupuesto en<br><em>tres pasos.</em></h2>
+        </div>
+        <p class="lead rv" style="--i:2">Menos de un minuto para pedirlo. Te respondemos por WhatsApp, llamada o correo, como prefieras.</p>
+      </div>
+
+      <div class="proc-grid">
+        <div class="proc-list">
+          @for (p of pasosProceso; track p.num; let idx = $index) {
+            <button
+              type="button"
+              class="proc-item"
+              [class.on]="pasoActivo() === idx"
+              (click)="pasoActivo.set(idx)"
+            >
+              <span class="p-num">{{ p.num }}</span>
+              <span class="p-body">
+                <strong>{{ p.titulo }}</strong>
+                <small>{{ p.texto }}</small>
+              </span>
+              <span class="p-bar"><i></i></span>
+            </button>
+          }
+        </div>
+
+        <div class="proc-stage">
+          <span class="dot-tex" aria-hidden="true"></span>
+          <div class="stage-top">
+            <span class="eyebrow dark"><span class="dot"></span>{{ pasosProceso[pasoActivo()].vistaChip }}</span>
+            <span class="stage-step">{{ pasoActivo() + 1 }} / 4</span>
+          </div>
+          <div class="stage-card">
+            <div class="st-label">{{ pasosProceso[pasoActivo()].vistaTitulo }}</div>
+            <div class="st-main">{{ pasosProceso[pasoActivo()].vistaLinea }}</div>
+            <div class="st-foot">
+              <span>Mudanzas360 · Madrid</span>
+              <button type="button" class="btn btn-accent" style="--h:46px" (click)="abrir($event)">
+                Empezar ahora <span class="knob" style="width:32px;height:32px"><svg class="ico"><use href="#i-arrow"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= SECCIÓN OSCURA · GARANTÍAS ======= -->
+  <section class="dark" id="garantias">
+    <span class="dot-tex" aria-hidden="true"></span>
+    <div class="dark-in">
+      <div>
+        <span class="eyebrow dark rv"><span class="dot"></span>Nuestro compromiso</span>
+        <h2 class="h2 rv" style="--i:1">Un precio claro y <em>una sola persona</em> al otro lado.</h2>
+        <p class="lead rv" style="--i:2;margin-top:20px">Sin sorpresas el día de la mudanza. Sabes lo que vas a pagar y con quién hablar en todo momento.</p>
+        <div class="gar">
+          <div class="rv"><svg class="ico"><use href="#i-file"/></svg><h3>Precio cerrado por escrito</h3><p>Si cambia algo, te avisamos y lo apruebas antes.</p></div>
+          <div class="rv" style="--i:1"><svg class="ico"><use href="#i-user"/></svg><h3>Un solo interlocutor</h3><p>La misma persona de la solicitud al último mueble.</p></div>
+          <div class="rv" style="--i:2"><svg class="ico"><use href="#i-chat"/></svg><h3>Respuesta por WhatsApp</h3><p>Mándanos fotos y resolvemos dudas al momento.</p></div>
+          <div class="rv" style="--i:3"><svg class="ico"><use href="#i-smile"/></svg><h3>Sin compromiso</h3><p>Pedir presupuesto es gratis y no te obliga a nada.</p></div>
+        </div>
+      </div>
+      <div class="dark-media rv" style="--i:2">
+        <img src="/images/embalaje-material.webp" alt="Material de embalaje preparado para una mudanza" loading="lazy" />
+        <div class="glass gB"><div class="k">Respuesta</div><div class="v" style="font-size:34px"><b>Hoy</b></div><div class="s">por WhatsApp</div></div>
+        <div class="glass gA">
+          <div><b>¿Hablamos de tu mudanza?</b><span>{{ telefono }}</span></div>
+          <a class="btn btn-accent" style="--h:50px" appTelefono="banner_garantias">
+            Llamar <span class="knob" style="width:36px;height:36px"><svg class="ico"><use href="#i-phone"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= OPINIÓN ======= -->
+  <section class="sec" id="opiniones">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow rv"><span class="dot"></span>Opiniones</span>
+          <h2 class="h2 rv" style="--i:1">Lo que dicen<br><em>nuestros clientes.</em></h2>
+        </div>
+      </div>
+      <div class="review">
+        @if (opinionesPortada[0]; as op) {
+          <figure class="quote-card rv" style="margin:0">
+            <div class="qm" aria-hidden="true">“</div>
+            <blockquote>{{ op.texto }}</blockquote>
+            <figcaption class="who">
+              <span class="avatar">{{ op.nombre.charAt(0) }}</span>
+              <div><b>{{ op.nombre }}</b><span>{{ op.servicio }} · {{ op.fecha || 'Google' }}</span></div>
+              <span class="stars" style="margin-left:auto" aria-label="5 de 5 estrellas">
+                <svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg>
+              </span>
+            </figcaption>
+          </figure>
+        }
+        <div class="score rv" style="--i:1">
+          <div class="big">5,0</div>
+          <div class="stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
+          <p>Nota en nuestra ficha de Google. Copiamos las reseñas completas, sin editar.</p>
+          <a class="btn btn-dark" routerLink="/opiniones/">
+            Ver opiniones <span class="knob"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= RUTAS, ZONAS Y GUÍAS (ENLAZADO SEO) ======= -->
+  <section class="sec" id="cobertura">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow rv"><span class="dot"></span>Cobertura y guías</span>
+          <h2 class="h2 rv" style="--i:1">Rutas, zonas y <em>precios.</em></h2>
+        </div>
+        <p class="lead rv" style="--i:2">Consulta nuestras tarifas por localidad, rutas nacionales desde Madrid y herramientas para calcular tu traslado.</p>
+      </div>
+
+      <div class="seo-bento">
+        <div class="seo-box rv">
+          <span class="sb-k">Rutas desde Madrid</span>
+          <h3>Mudanzas nacionales</h3>
+          <div class="sb-pills">
+            <a routerLink="/mudanzas-madrid-barcelona/">Madrid – Barcelona</a>
+            <a routerLink="/mudanzas-madrid-valencia/">Madrid – Valencia</a>
+            <a routerLink="/mudanzas-madrid-sevilla/">Madrid – Sevilla</a>
+            <a routerLink="/mudanzas-madrid-malaga/">Madrid – Málaga</a>
+            <a routerLink="/mudanzas-madrid-alicante/">Madrid – Alicante</a>
+            <a class="sb-all" routerLink="/mudanzas-nacionales/">Ver rutas →</a>
+          </div>
+        </div>
+
+        <div class="seo-box rv" style="--i:1">
+          <span class="sb-k">Comunidad de Madrid</span>
+          <h3>Zonas principales</h3>
+          <div class="sb-pills">
+            <a routerLink="/mudanzas-alcala-de-henares/">Alcalá de Henares</a>
+            <a routerLink="/mudanzas-getafe/">Getafe</a>
+            <a routerLink="/mudanzas-mostoles/">Móstoles</a>
+            <a routerLink="/mudanzas-alcobendas/">Alcobendas</a>
+            <a routerLink="/mudanzas-las-rozas/">Las Rozas</a>
+            <a class="sb-all" routerLink="/zonas/">Todas las zonas →</a>
+          </div>
+        </div>
+
+        <div class="seo-box dark-box rv" style="--i:2">
+          <span class="sb-k">Guías y tarifas 2026</span>
+          <h3>Prepara tu mudanza</h3>
+          <div class="sb-pills">
+            <a routerLink="/precios/">Precios 2026</a>
+            <a routerLink="/calculadora-mudanza/">Calculadora</a>
+            <a routerLink="/servicios/">Todos los servicios</a>
+            <a routerLink="/como-trabajamos/">Cómo trabajamos</a>
+            <a routerLink="/preguntas-frecuentes/">Preguntas frecuentes</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= FAQ ======= -->
+  <section class="sec" id="preguntas">
+    <div class="wrap faq">
+      <div class="faq-side">
+        <span class="eyebrow rv"><span class="dot"></span>Preguntas</span>
+        <h2 class="h2 rv" style="--i:1">Te lo ponemos <em>fácil.</em></h2>
+        <div class="help rv" style="--i:2">
+          <span class="avatar">M</span>
+          <div><b>¿Otra duda?</b><span>Escríbenos y te respondemos hoy.</span></div>
+          <a class="circle-btn" style="margin-left:auto" appWhatsapp="faq" aria-label="WhatsApp"><svg class="ico"><use href="#i-chat"/></svg></a>
+        </div>
+      </div>
+      <div class="acc">
+        @for (item of pagina.faqs; track item.pregunta; let first = $first) {
+          <details class="rv" [attr.open]="first ? '' : null">
+            <summary>{{ item.pregunta }}<span class="pm"><svg class="ico"><use href="#i-plus"/></svg></span></summary>
+            <div class="ans">{{ item.respuesta }}</div>
+          </details>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= CTA FINAL ======= -->
+  <section class="final">
+    <div class="final-card">
+      <span class="dot-tex" aria-hidden="true"></span>
+      <h2 class="h2 rv">¿Cuándo es<br>tu <em>mudanza?</em></h2>
+      <div class="final-ctas rv" style="--i:1">
+        <button type="button" class="btn btn-accent" (click)="abrir($event)">
+          Pedir presupuesto gratis <span class="knob"><svg class="ico"><use href="#i-arrow"/></svg></span>
+        </button>
+        <a class="btn btn-glass" appWhatsapp="cta_final">
+          <span class="knob"><svg class="ico"><use href="#i-chat"/></svg></span>WhatsApp {{ telefono }}
+        </a>
+        <small>Respuesta en el día · Sin compromiso</small>
+      </div>
+    </div>
+  </section>
+</div>
